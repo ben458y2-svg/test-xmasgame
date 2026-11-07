@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>博士 第5章｜左右跳平台</title>
+<style>
+:root{--bg:#0b0a1a;--c:#b583ff;--g:#ffb347;--tx:#f3eaff;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0a1a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05040d;overflow:hidden;overscroll-behavior:none;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--tx)}
+body{display:grid;place-items:center}
+#f{position:relative;width:min(100vw,100dvh*9/16);aspect-ratio:9/16;container-type:inline-size;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.tt,.tb{position:absolute;left:0;right:0;pointer-events:none;backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px)}
+.tt{top:0;height:12%;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.tb{bottom:0;height:26%;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+#top{position:absolute;top:0;left:0;right:0;padding:2.4cqw 4cqw;background:linear-gradient(rgba(11,10,26,.85),rgba(11,10,26,0));font-size:3.6cqw;display:flex;gap:2cqw;align-items:baseline}
+#top b{color:var(--c);letter-spacing:.3cqw}#top span{opacity:.85}
+#bar{position:absolute;top:9cqw;left:4cqw;width:46cqw;height:1.6cqw;border-radius:2cqw;background:rgba(255,255,255,.12);overflow:hidden}
+#bf{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--g))}
+#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3cqw;opacity:.7}
+#dlg{position:absolute;left:3.5cqw;right:3.5cqw;bottom:3.5cqw;min-height:22cqw;padding:3cqw 3.8cqw;border:.5cqw solid var(--c);border-radius:3cqw;background:rgba(11,10,26,.82);box-shadow:0 0 5cqw rgba(181,131,255,.35)}
+#dlg b{display:block;font-size:3.2cqw;color:var(--c);margin-bottom:1cqw}
+#dlg p{margin:0;font-size:4cqw;line-height:1.5}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;background:rgba(11,10,26,.9);text-align:center}
+.ov h2{margin:0;font-size:6cqw;color:var(--c)}
+.ov p{margin:0;font-size:3.8cqw;line-height:1.65;opacity:.92}
+.item{border:.6cqw dashed var(--g);border-radius:2.5cqw;padding:3cqw 4cqw;color:var(--g);font-size:3.8cqw;line-height:1.5;background:rgba(255,179,71,.07);animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-1.4cqw)}}
+button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#150d28;background:var(--c);border:0;border-radius:6cqw;box-shadow:0 0 4cqw rgba(181,131,255,.6)}
+#rot{display:none;z-index:9;position:fixed}
+@media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
+.hide{display:none!important}
+</style></head><body>
+<div id="f">
+<canvas id="cv"></canvas><i class="tt"></i><i class="tb"></i>
+<div id="top"><b>博士 · 第 5 章</b><span>左右跳平台</span></div>
+<div id="bar"><u id="bf"></u></div><div id="miss"></div>
+<div id="dlg"><b id="who">博士</b><p id="tx"></p></div>
+<div id="intro" class="ov"><h2>左右跳平台</h2>
+<p>最後一段路是階梯般的山壁。<br>博士會自己一直跳，你只要左右拖曳，讓他落在石階上，一階一階爬向星光下的馬廄。<br>跳到金色星墊會彈得更高；掉下去會回到最高的石階。</p>
+<div class="item">帶著：精緻獻禮寶箱<br><small>（依道具鏈推測來自 博士 第 4 章，<br>請對照原文件確認）</small></div>
+<button id="go">出發</button></div>
+<div id="done" class="ov hide"><h2>獻上禮物了</h2>
+<p id="sum"></p>
+<div class="item">本章完成<br><small>四組都完成後，<br>才會播放共同結局</small></div>
+<button id="again">再爬一次</button></div>
+<div id="rot" class="ov"><h2>請轉直向</h2></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),x=cv.getContext('2d');
+const W=180,H=320,GOAL=1480,V0=235,G=540,CAMY=200;cv.width=W;cv.height=H;
+const hs=n=>{n=Math.sin(n*127.1)*43758.5;return n-Math.floor(n)};
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const pl=[{x:90,y:0,w:180,ty:0,id:0}];
+{let px=90,id=1;for(let y=38;y<GOAL-30;y+=36+Math.floor(rnd()*4)){let nx=px+(rnd()-.5)*120;nx=Math.max(22,Math.min(158,nx));
+ const r=rnd(),ty=r<.14?2:r<.36?1:0;pl.push({x:nx,y,w:30,ty,id:id++,amp:ty===1?26:0});px=nx}
+ pl.push({x:90,y:GOAL,w:110,ty:3,id:id})}
+let st='intro',wy=0,vy=V0,pxx=90,cam=0,best=pl[0],hi=0,miss=0,t=0,pend=0,K={},tips={},face=1,pressed=false,lx=0,sparks=[],stun=0;
+const platX=p=>p.ty===1?Math.max(16,Math.min(164,p.x+Math.sin(t*1.1+p.id)*p.amp)):p.x;
+function say(w,s){$('who').textContent=w;$('tx').textContent=s}
+function reset(){wy=0;vy=V0;pxx=90;cam=0;best=pl[0];hi=0;miss=0;tips={};sparks=[];stun=0;st='play';$('intro').classList.add('hide');$('done').classList.add('hide');say('博士','星光在上面，一階一階往上跳。');upd()}
+function upd(){$('bf').style.width=Math.min(100,best.y/GOAL*100)+'%';$('miss').textContent='失誤 '+miss+' 次（不影響通關）'}
+$('go').onclick=reset;$('again').onclick=reset;say('博士','（對白為暫擬，正式版以原腳本為準）');
+cv.addEventListener('pointerdown',e=>{pressed=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!pressed)return;pend+=(e.clientX-lx)*W/cv.getBoundingClientRect().width*1.4;lx=e.clientX});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>pressed=false));
+addEventListener('keydown',e=>K[e.key]=1);addEventListener('keyup',e=>K[e.key]=0);
+function step(dt){t+=dt;if(st!=='play')return;
+ pend+=((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0))*110*dt;
+ if(stun>0)stun-=dt;
+ const dx=pend;pend=0;if(Math.abs(dx)>.3)face=dx>0?1:-1;pxx+=dx;if(pxx<-4)pxx+=W+8;if(pxx>W+4)pxx-=W+8;
+ const py0=wy;vy-=G*dt;wy+=vy*dt;
+ if(vy<0)for(const p of pl){if(py0>=p.y-.01&&wy<=p.y&&Math.abs(pxx-platX(p))<p.w/2+3){wy=p.y;vy=p.ty===2?V0*1.62:V0;
+  for(let k=0;k<6;k++)sparks.push({x:pxx,y:p.y,a:Math.PI+k*.63,t:0});
+  if(p.y>best.y){best=p;upd();}
+  if(p.ty===2&&!tips.s){tips.s=1;say('博士','金色星墊，彈得好高！')}
+  if(p.ty===3){st='done';$('sum').textContent='帶著獻禮登上最後一階，在星光下獻上寶箱。共失誤 '+miss+' 次。';$('done').classList.remove('hide');say('博士','我們來了。願這份禮物配得上祂。')}
+  break}}
+ cam+=(best.y-cam)*Math.min(1,dt*4);
+ if(wy<cam-48){wy=best.y;pxx=platX(best);vy=V0;miss++;upd();say('博士','滑下去了，回到最高的石階。')}
+ if(!tips.a&&best.y>GOAL*.33){tips.a=1;say('博士','爬了三分之一，星光更亮了。')}
+ if(!tips.b&&best.y>GOAL*.66){tips.b=1;say('博士','快到了，看得見馬廄的屋頂。')}
+ sparks.forEach(s=>s.t+=dt);sparks=sparks.filter(s=>s.t<.5)}
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function glow(cx,cy,r,c,a){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+ x.globalAlpha=a;x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+const sy=w=>CAMY-(w-cam);
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+{const c=bg.getContext('2d'),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b0a1a');g.addColorStop(.7,'#1b1840');g.addColorStop(1,'#2d2552');c.fillStyle=g;c.fillRect(0,0,W,H)}
+const vg=document.createElement('canvas');vg.width=W;vg.height=H;
+{const c=vg.getContext('2d'),g=c.createRadialGradient(90,150,50,90,150,220);g.addColorStop(0,'rgba(5,4,15,0)');g.addColorStop(1,'rgba(5,4,15,.75)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+function hill(base,amp,f,off,col){x.fillStyle=col;for(let a=0;a<W;a++){const y=Math.round(base+Math.sin(a*f+off)*amp+Math.sin(a*f*2.3+off*1.7)*amp*.4);x.fillRect(a,y,1,H-y)}}
+function plat(p){const yy=sy(p.y),cx=platX(p);if(yy<-20||yy>H+10)return;
+ if(p.ty===3){R(cx-60,yy-34,120,30,'#14102a');R(cx-64,yy-48,128,16,'#6b4a2a');R(cx-64,yy-48,128,3,'#8e6a3e');for(let a=0;a<124;a+=6)R(cx-62+a,yy-44,1,10,'#4a3320');R(cx-18,yy-30,36,30,'#0b0a1a');R(cx-14,yy-26,28,26,'rgba(255,179,71,.4)');glow(cx,yy-14,80,'#ffb347',.55);R(cx-55,yy,110,6,'#5a4a68');R(cx-55,yy,110,2,'#8a78b0');return}
+ const w=p.w;
+ if(p.ty===0&&p.w>100){R(0,yy,W,H,'#3a3048');R(0,yy,W,2,'#6a5a8a');return}
+ R(cx-w/2,yy,w,6,'#4a3e5c');R(cx-w/2,yy,w,2,p.ty===2?'#ffd27a':'#6a5a8a');R(cx-w/2+2,yy+6,w-4,2,'#2a2236');
+ if(p.ty===0){R(cx-w/2+3,yy-1,4,1,'#3a7a4a');R(cx+w/2-8,yy-1,5,1,'#3a7a4a')}
+ if(p.ty===1){R(cx-w/2-1,yy+1,2,4,'#ffb347');R(cx+w/2-1,yy+1,2,4,'#ffb347');glow(cx,yy+3,16,'#ffb347',.18)}
+ if(p.ty===2){R(cx-1,yy-6,2,6,'#ffe27a');R(cx-5,yy-3,10,2,'#ffe27a');R(cx-1,yy-3,2,2,'#fff6d6');glow(cx,yy-3,20,'#ffd27a',.5)}}
+function draw(){
+ x.drawImage(bg,0,0);
+ for(let i=0;i<36;i++){x.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.3+i));R(hs(i)*W,hs(i+40)*210,1,1,'#fff6d6')}x.globalAlpha=1;
+ glow(90,26,40+Math.sin(t*3)*5,'#fff2c0',.65);R(89,16,2,20,'#fff6d6');R(80,25,20,2,'#fff6d6');R(89,25,2,2,'#fff');
+ x.globalAlpha=.12;for(let a=0;a<46;a++)R(90-a*.7,34+a*5,Math.round(1+a*1.4),5,'#fff6d6');x.globalAlpha=1;
+ const o=cam*.12;hill(230+o,10,.03,1,'#1a1738');hill(262+o*1.6,8,.05,3,'#16142e');
+ for(const p of pl)plat(p);
+ const fy=sy(wy),fx=pxx,up=vy>0,sq=up?0:1;
+ R(fx-5,fy-1,11,2,'rgba(0,0,0,.35)');
+ R(fx-4,fy-14,8,12,'#6a3fb0');R(fx-4,fy-6,8,4,'#4c2a86');R(fx-3,fy-13,6,3,'#8a5fd0');
+ R(fx-3,fy-2+(up?-2:0),2,3,'#2a1a44');R(fx+1,fy-2+(up?-2:0),2,3,'#2a1a44');
+ R(fx-3,fy-19,6,5,'#e8c9a0');R(fx-3,fy-22,6,3,'#3a2a22');R(fx-3,fy-24,6,2,'#ffd27a');R(fx-3,fy-25,1,1,'#ffd27a');R(fx+2,fy-25,1,1,'#ffd27a');R(fx,fy-25,1,1,'#fff2c0');
+ R(fx+(face>0?-1:-3)+face*0,fy-18,1,1,'#2a1a14');R(fx+(face>0?1:-1),fy-18,1,1,'#2a1a14');
+ const bx=fx+(face>0?3:-9);R(bx,fy-10,7,6,'#c8902a');R(bx,fy-10,7,2,'#ffd27a');R(bx+3,fy-8,1,3,'#7a5010');glow(bx+3,fy-8,16,'#ffd27a',.5);glow(fx,fy-10,24,'#b583ff',.22);
+ for(const s of sparks){const a=1-s.t/.5;x.globalAlpha=a;R(s.x+Math.cos(s.a)*s.t*30,sy(s.y)+Math.sin(s.a)*s.t*14,2,2,'#ffe9a0');x.globalAlpha=1}
+ for(let k=0;k<12;k++){const qx=(hs(k)*W+Math.sin(t+k)*6),qy=(hs(k+7)*H-t*6*(.4+hs(k+2))+H*3)%H;x.globalAlpha=.3+.3*Math.sin(t*2+k);R(qx,qy,1,1,'#ffd27a');x.globalAlpha=1}
+ x.drawImage(vg,0,0)}
+let last=performance.now();
+(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
+</script></body></html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>約瑟與瑪利亞 第4章｜敲門辨識＋拖曳清理</title>
+<style>
+:root{--bg:#0b0a1a;--c:#ffb347;--g:#ffd27a;--tx:#fff4e0;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0a1a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05040d;overflow:hidden;overscroll-behavior:none;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--tx)}
+body{display:grid;place-items:center}
+#f{position:relative;width:min(100vw,100dvh*9/16);aspect-ratio:9/16;container-type:inline-size;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.tt,.tb{position:absolute;left:0;right:0;pointer-events:none;backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px)}
+.tt{top:0;height:10%;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.tb{bottom:0;height:24%;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+#top{position:absolute;top:0;left:0;right:0;padding:2.4cqw 4cqw;background:linear-gradient(rgba(11,10,26,.85),rgba(11,10,26,0));font-size:3.6cqw;display:flex;gap:2cqw;align-items:baseline}
+#top b{color:var(--c);letter-spacing:.3cqw}#top span{opacity:.85}
+#bar{position:absolute;top:9cqw;left:4cqw;width:46cqw;height:1.6cqw;border-radius:2cqw;background:rgba(255,255,255,.12);overflow:hidden}
+#bf{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),#fff2c0)}
+#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3cqw;opacity:.75}
+#dlg{position:absolute;left:3.5cqw;right:3.5cqw;bottom:3.5cqw;min-height:22cqw;padding:3cqw 3.8cqw;border:.5cqw solid var(--c);border-radius:3cqw;background:rgba(11,10,26,.82);box-shadow:0 0 5cqw rgba(255,179,71,.3)}
+#dlg b{display:block;font-size:3.2cqw;color:var(--c);margin-bottom:1cqw}
+#dlg p{margin:0;font-size:4cqw;line-height:1.5}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;background:rgba(11,10,26,.9);text-align:center}
+.ov h2{margin:0;font-size:6cqw;color:var(--c)}
+.ov p{margin:0;font-size:3.8cqw;line-height:1.65;opacity:.92}
+.item{border:.6cqw dashed var(--g);border-radius:2.5cqw;padding:3cqw 4cqw;color:var(--g);font-size:3.8cqw;line-height:1.5;background:rgba(255,210,122,.07);animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-1.4cqw)}}
+button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#2a1500;background:var(--c);border:0;border-radius:6cqw;box-shadow:0 0 4cqw rgba(255,179,71,.55)}
+#rot{display:none;z-index:9;position:fixed}
+@media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
+.hide{display:none!important}
+</style></head><body>
+<div id="f">
+<canvas id="cv"></canvas><i class="tt"></i><i class="tb"></i>
+<div id="top"><b>約瑟與瑪利亞 · 第 4 章</b><span>敲門辨識＋拖曳清理</span></div>
+<div id="bar"><u id="bf"></u></div><div id="miss"></div>
+<div id="dlg"><b id="who">約瑟</b><p id="tx"></p></div>
+<div id="intro" class="ov"><h2>敲門辨識＋拖曳清理</h2>
+<p>伯利恆的夜裡，客棧一間間敲過去。<br>點門敲敲看，找出掛著牛與驢記號的那一間。<br>接著把馬槽上的雜物，一件件拖出框外，整理出能用的空位。</p>
+<div class="item">任務：找到有空處的地方、整理馬槽</div>
+<button id="go">開始</button></div>
+<div id="done" class="ov hide"><h2>馬槽整理好了</h2>
+<p id="sum"></p>
+<div class="item">整理好的馬槽（暫定名稱）<br><small>來源與去向<br>請對照原文件確認</small></div>
+<button id="again">再玩一次</button></div>
+<div id="rot" class="ov"><h2>請轉直向</h2></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),x=cv.getContext('2d');
+const W=180,H=320;cv.width=W;cv.height=H;
+const hs=n=>{n=Math.sin(n*127.1)*43758.5;return n-Math.floor(n)};
+const ZX=24,ZY=82,ZW=132,ZH=76;
+const SP=[
+ [[1,4,9,6,'#6a6a78'],[3,2,5,3,'#7e7e8c'],[2,8,8,2,'#4c4c58']],
+ [[0,5,12,2,'#b89a50'],[2,3,9,2,'#d8b860'],[1,7,10,2,'#a8884a'],[4,1,2,3,'#d8b860']],
+ [[0,6,12,2,'#4a3320'],[3,3,2,4,'#4a3320'],[7,8,2,3,'#4a3320'],[9,4,3,2,'#6a4a2a']],
+ [[0,0,12,1,'#c8c8d8'],[0,0,1,12,'#c8c8d8'],[2,2,8,1,'#a8a8b8'],[2,2,1,8,'#a8a8b8'],[4,4,5,1,'#a8a8b8'],[1,1,10,1,'#b8b8c8']],
+ [[2,6,8,5,'#7a6a5a'],[4,4,5,3,'#8a7a6a'],[1,8,3,3,'#8a7a6a']]];
+let st='intro',stage=1,doors=[],clut=[],drag=null,miss=0,wrong=0,t=0,tr=0,fin=0,openT=0;
+function say(w,s){$('who').textContent=w;$('tx').textContent=s}
+function reset(){miss=0;wrong=0;stage=1;tr=0;fin=0;openT=0;drag=null;
+ const k=[0,1,2,3].sort(()=>Math.random()-.5);doors=k.map((kind,i)=>({kind,cx:26+i*43,knock:0,full:0,open:0}));
+ const P=[[0,52,100],[1,90,92],[2,130,104],[3,58,134],[0,118,138],[4,92,126]];
+ clut=P.map(p=>({ty:p[0]===0&&p[2]>120?0:p[0],x:p[1],y:p[2],out:0}));
+ st='play';$('intro').classList.add('hide');$('done').classList.add('hide');upd();say('約瑟','這麼晚了，得找個能歇腳的地方。敲敲看這些門。')}
+function upd(){const n=clut.filter(c=>c.out).length;$('bf').style.width=(stage===1?(doors.some(d=>d.open)?40:wrong?10:0):40+n/6*60)+'%';$('miss').textContent='失誤 '+miss+' 次（不影響通關）'}
+$('go').onclick=reset;$('again').onclick=reset;say('約瑟','（對白為暫擬，正式版以原腳本為準）');
+function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+cv.addEventListener('pointerdown',e=>{if(st!=='play')return;const[px,py]=pt(e);
+ if(stage===1){const d=doors.find(d=>Math.abs(px-d.cx)<18&&py>108&&py<172);if(!d||d.full||d.knock>0||doors.some(o=>o.open))return;d.knock=.9;d.pend=1;say('約瑟','咚、咚、咚⋯⋯')}
+ else{let b=null,bd=16;for(const c of clut){const dd=Math.hypot(px-c.x,py-c.y);if(dd<bd){bd=dd;b=c}}if(b){drag=b;cv.setPointerCapture(e.pointerId)}}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=pt(e);drag.x=Math.max(8,Math.min(172,px));drag.y=Math.max(60,Math.min(238,py-8))});
+function drop(){if(!drag)return;const c=drag;drag=null;c.out=(c.x<ZX||c.x>ZX+ZW||c.y<ZY||c.y>ZY+ZH)?1:0;
+ if(c.out){const n=clut.filter(k=>k.out).length;say('瑪利亞',n>=6?'都清乾淨了。':'搬開了，還剩 '+(6-n)+' 樣。')}
+ upd();
+ if(clut.every(k=>k.out)){st='fin';fin=0;say('約瑟','馬槽空出來了，鋪上乾淨的乾草吧。')}}
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,drop));
+function step(dt){t+=dt;
+ if(stage===1&&st==='play'){for(const d of doors){if(d.knock>0){d.knock-=dt;if(d.knock<=0&&d.pend){d.pend=0;
+   if(d.kind===3){d.open=1;openT=0;say('客棧主人','客房都滿了⋯⋯不過後面的馬廄還有空位，要不要去看看？')}
+   else{d.full=1;miss++;wrong++;say('客棧主人',['抱歉，客滿了。','沒有空房了，晚安。','我們這裡睡不下了。'][wrong%3]+(wrong>=2?'（提示：找牛與驢的記號）':''));upd()}}}}
+  if(doors.some(d=>d.open)){openT+=dt;if(openT>1.6){stage=2;tr=1;upd();say('瑪利亞','就是這裡。先把馬槽整理出來吧。拖出馬槽上的雜物。')}}}
+ if(tr>0)tr=Math.max(0,tr-dt*1.5);
+ if(st==='fin'){fin+=dt;if(fin>1.8){st='done';$('sum').textContent='找到了有空處的地方，也把馬槽整理乾淨了。共失誤 '+miss+' 次。';$('done').classList.remove('hide');say('瑪利亞','夠我們安頓了。')}}}
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function glow(cx,cy,r,c,a){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+ x.globalAlpha=a;x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+function spr(ty,cx,cy,u){for(const r of SP[ty]){x.fillStyle=r[4];x.fillRect(Math.round(cx-6*u+r[0]*u),Math.round(cy-6*u+r[1]*u),r[2]*u,r[3]*u)}}
+const b1=document.createElement('canvas'),b2=document.createElement('canvas'),vg=document.createElement('canvas');[b1,b2,vg].forEach(c=>{c.width=W;c.height=H});
+{const c=b1.getContext('2d'),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05040f');g.addColorStop(.4,'#15123a');g.addColorStop(1,'#2d2552');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.fillStyle='#2e2640';c.fillRect(0,66,W,106);for(let y=70;y<170;y+=6){c.fillStyle=(y/6)&1?'#2a2238':'#33293f';c.fillRect(0,y,W,5)}
+ c.fillStyle='#3a3048';c.fillRect(0,64,W,4);c.fillStyle='#241c30';c.fillRect(0,172,W,148);
+ for(let y=176;y<320;y+=8)for(let a=((y/8)&1)*6;a<W;a+=12){c.fillStyle='#2e2640';c.fillRect(a,y,10,6)}}
+{const c=b2.getContext('2d');c.fillStyle='#2a1a10';c.fillRect(0,0,W,H);for(let a=0;a<W;a+=9){c.fillStyle=(a/9)&1?'#3a2418':'#34201a';c.fillRect(a,36,9,126);c.fillStyle='#1c120a';c.fillRect(a,36,1,126)}
+ c.fillStyle='#5a3a20';c.fillRect(0,36,W,6);c.fillRect(0,158,W,6);c.fillStyle='#8e6a3e';c.fillRect(0,36,W,1);
+ c.fillStyle='#4a3a24';c.fillRect(0,164,W,H-164);for(let i=0;i<260;i++){c.fillStyle=hs(i)>.5?'#6a5630':'#3a2c18';c.fillRect(hs(i+1)*W,166+hs(i+2)*154,3+hs(i+3)*5,1)}}
+{const c=vg.getContext('2d'),g=c.createRadialGradient(90,150,50,90,150,220);g.addColorStop(0,'rgba(5,4,15,0)');g.addColorStop(1,'rgba(5,4,15,.75)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+function sign(kind,cx,cy){R(cx-9,cy-7,18,14,'#5a3a20');R(cx-8,cy-6,16,12,'#d8c9a0');const k='#3a2410';
+ if(kind===0){R(cx-5,cy+1,10,3,k);R(cx-2,cy-3,3,4,k);R(cx+3,cy-4,2,5,k)}
+ else if(kind===1){R(cx-4,cy-2,8,5,k);R(cx-5,cy-4,3,3,k);R(cx+3,cy-4,3,3,k);R(cx-3,cy+3,1,2,k);R(cx+2,cy+3,1,2,k)}
+ else if(kind===2){R(cx-1,cy-5,2,2,k);R(cx-3,cy-3,6,6,k);R(cx-2,cy+3,4,1,k)}
+ else{R(cx-6,cy-5,2,3,k);R(cx-7,cy-6,2,2,k);R(cx-3,cy-3,6,5,k);R(cx+4,cy-6,2,4,k);R(cx+6,cy-6,2,3,k);R(cx-1,cy+2,2,2,k)}}
+function door(d){const cx=d.cx,sh=d.knock>0?Math.sin(t*50)*1.2:0,top=112;
+ R(cx-17,top-2,34,50,'#14102a');R(cx-14+sh,top,28,48,'#4a3320');R(cx-14+sh,top,28,2,'#6a4a2a');for(let a=0;a<28;a+=7)R(cx-14+a+sh,top,1,48,'#2e1e12');R(cx+8+sh,top+24,2,2,'#ffd27a');
+ if(d.open){R(cx-14,top,28,48,'#ffd27a');glow(cx,top+24,48,'#ffb347',.7);R(cx-14,top,8,48,'#4a3320')}
+ sign(d.kind,cx,100);R(cx-1,92,2,3,'#5a3a20');
+ if(d.full){R(cx-12,top+14,24,12,'#7a2a2a');R(cx-11,top+15,22,10,'#a03a3a');x.fillStyle='#ffe9e0';x.font='bold 8px "Noto Sans TC","PingFang TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('客滿',cx,top+21)}
+ if(d.knock>0){x.globalAlpha=Math.abs(Math.sin(t*20));R(cx-22,top+8,2,2,'#ffd27a');R(cx+20,top+12,2,2,'#ffd27a');x.globalAlpha=1}}
+function person(px,py,robe,hair){R(px-4,py+14,9,2,'rgba(0,0,0,.4)');R(px-4,py,8,14,robe);R(px-3,py-6,6,6,'#e8c9a0');R(px-4,py-7,8,3,hair);R(px-1,py-4,1,1,'#2a1a14');R(px+2,py-4,1,1,'#2a1a14')}
+function stable1(){x.drawImage(b1,0,0);
+ for(let i=0;i<36;i++){x.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.3+i));R(hs(i)*W,hs(i+40)*60,1,1,'#fff6d6')}x.globalAlpha=1;
+ glow(90,26,30+Math.sin(t*3)*4,'#fff2c0',.6);R(89,18,2,16,'#fff6d6');R(82,25,16,2,'#fff6d6');
+ for(let i=0;i<4;i++)glow(26+i*43,70+i%2*10,26,'#ffb347',.12);
+ doors.forEach(door);
+ person(60,198,'#8a5a32','#3a2a22');R(66,190,1,24,'#a87040');person(92,198,'#3a6ab0','#d8cdb0');R(88,196,8,2,'#d8cdb0');
+ glow(76,200,50,'#ffb347',.12)}
+function stable2(){x.drawImage(b2,0,0);
+ glow(90,52,60,'#ffb347',.45);R(89,40,2,8,'#4a3320');R(86,48,8,8,'#8a6a3a');R(88,50,4,4,'#ffe27a');
+ R(4,86,24,14,'#6a4a30');R(2,82,6,6,'#6a4a30');R(0,80,3,3,'#e8e4d0');R(26,84,6,6,'#6a4a30');R(8,100,3,8,'#4a3320');R(20,100,3,8,'#4a3320');R(5,84,2,2,'#1a1018');
+ R(152,88,22,13,'#8a8a96');R(168,82,8,8,'#8a8a96');R(168,76,2,8,'#8a8a96');R(172,76,2,8,'#8a8a96');R(156,101,3,8,'#5a5a66');R(168,101,3,8,'#5a5a66');R(172,85,1,1,'#1a1018');
+ R(40,104,100,38,'#5a3a20');R(36,100,108,6,'#8e6a3e');R(36,100,108,1,'#b8884e');R(44,108,92,30,'#3a2410');for(let a=48;a<134;a+=10)R(a,108,1,30,'#2a1a0c');R(50,142,6,16,'#4a3320');R(124,142,6,16,'#4a3320');
+ if(st==='fin'||st==='done'){x.globalAlpha=Math.min(1,fin);for(let a=46;a<134;a+=5)R(a,112+(a%3),4,2,'#e8c860');R(60,108,60,4,'#f2d878');x.globalAlpha=1;glow(90,118,60,'#ffd27a',.4*Math.min(1,fin))}
+ x.setLineDash([3,3]);x.strokeStyle='rgba(255,210,122,'+(.35+.2*Math.sin(t*3))+')';x.strokeRect(ZX+.5,ZY+.5,ZW,ZH);x.setLineDash([]);
+ for(const c of clut){const dg=c===drag;if(dg)glow(c.x,c.y,20,'#ffd27a',.4);R(c.x-7,c.y+7,14,2,'rgba(0,0,0,.3)');spr(c.ty,c.x,c.y,dg?2.3:2)}}
+function draw(){
+ if(stage===1)stable1();else stable2();
+ x.drawImage(vg,0,0);
+ if(tr>0){x.fillStyle='rgba(11,10,26,'+tr+')';x.fillRect(0,0,W,H)}}
+let last=performance.now();
+(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
+</script></body></html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>天使 第1章｜限時收集碎片</title>
+<style>
+:root{--bg:#0b0a1a;--c:#8fd8ff;--g:#ffb347;--tx:#eef9ff;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0a1a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05040d;overflow:hidden;overscroll-behavior:none;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--tx)}
+body{display:grid;place-items:center}
+#f{position:relative;width:min(100vw,100dvh*9/16);aspect-ratio:9/16;container-type:inline-size;background:var(--bg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.tt,.tb{position:absolute;left:0;right:0;pointer-events:none;backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px)}
+.tt{top:0;height:10%;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.tb{bottom:0;height:24%;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+#top{position:absolute;top:0;left:0;right:0;padding:2.4cqw 4cqw;background:linear-gradient(rgba(11,10,26,.85),rgba(11,10,26,0));font-size:3.6cqw;display:flex;gap:2cqw;align-items:baseline}
+#top b{color:var(--c);letter-spacing:.3cqw}#top span{opacity:.85}
+#miss{position:absolute;top:9cqw;left:4cqw;font-size:3.2cqw;opacity:.8}
+#dlg{position:absolute;left:3.5cqw;right:3.5cqw;bottom:3.5cqw;min-height:22cqw;padding:3cqw 3.8cqw;border:.5cqw solid var(--c);border-radius:3cqw;background:rgba(11,10,26,.82);box-shadow:0 0 5cqw rgba(143,216,255,.3)}
+#dlg b{display:block;font-size:3.2cqw;color:var(--c);margin-bottom:1cqw}
+#dlg p{margin:0;font-size:4cqw;line-height:1.5}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;background:rgba(11,10,26,.9);text-align:center}
+.ov h2{margin:0;font-size:6cqw;color:var(--c)}
+.ov p{margin:0;font-size:3.8cqw;line-height:1.65;opacity:.92}
+.item{border:.6cqw dashed var(--g);border-radius:2.5cqw;padding:3cqw 4cqw;color:var(--g);font-size:3.8cqw;line-height:1.5;background:rgba(255,179,71,.07);animation:fl 2.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-1.4cqw)}}
+button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#06222e;background:var(--c);border:0;border-radius:6cqw;box-shadow:0 0 4cqw rgba(143,216,255,.55)}
+#rot{display:none;z-index:9;position:fixed}
+@media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
+.hide{display:none!important}
+</style></head><body>
+<div id="f">
+<canvas id="cv"></canvas><i class="tt"></i><i class="tb"></i>
+<div id="top"><b>天使 · 第 1 章</b><span>限時收集碎片</span></div>
+<div id="miss"></div>
+<div id="dlg"><b id="who">天使</b><p id="tx"></p></div>
+<div id="intro" class="ov"><h2>限時收集碎片</h2>
+<p>好消息化成光碎片，散落在夜空裡。<br>按住畫面，天使會飛向你的手指；在時間內收集 12 片。<br>穿過烏雲會變慢。時間到了會再給一輪，收好的不會消失。</p>
+<div class="item">本章第一關<br><small>開場沒有收到道具</small></div>
+<button id="go">起飛</button></div>
+<div id="done" class="ov hide"><h2>碎片收集完成</h2>
+<p id="sum"></p>
+<div class="item">光碎片 ×12<br><small>去向與用途<br>請對照原文件確認</small></div>
+<button id="again">再玩一次</button></div>
+<div id="rot" class="ov"><h2>請轉直向</h2></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),x=cv.getContext('2d');
+const W=180,H=320,NEED=12,ROUND=28;cv.width=W;cv.height=H;
+const hs=n=>{n=Math.sin(n*127.1)*43758.5;return n-Math.floor(n)};
+const rr=(a,b)=>a+Math.random()*(b-a);
+let st='intro',ax=90,ay=170,tx=90,ty=170,pressed=false,got=0,miss=0,tl=ROUND,t=0,spawn=0,fr=[],fly=[],sparks=[],clouds=[],slowed=false,tips={},K={};
+function say(w,s){$('who').textContent=w;$('tx').textContent=s}
+function reset(){ax=90;ay=170;tx=90;ty=170;got=0;miss=0;tl=ROUND;spawn=.2;fr=[];fly=[];sparks=[];tips={};
+ clouds=[0,1,2].map(i=>({x:rr(0,W),y:70+i*55+rr(-8,8),w:46+i*6,vx:-(6+i*3)}));
+ st='play';$('intro').classList.add('hide');$('done').classList.add('hide');upd();say('天使','光碎片出現了！按住畫面，我飛過去。')}
+function upd(){$('miss').textContent='碎片 '+got+'/'+NEED+'　剩餘 '+Math.ceil(tl)+' 秒　失誤 '+miss+' 次'}
+$('go').onclick=reset;$('again').onclick=reset;say('天使','（對白為暫擬，正式版以原腳本為準）');
+function pt(e){const r=cv.getBoundingClientRect();tx=(e.clientX-r.left)*W/r.width;ty=(e.clientY-r.top)*H/r.height-14}
+cv.addEventListener('pointerdown',e=>{pressed=true;pt(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(pressed)pt(e)});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>pressed=false));
+addEventListener('keydown',e=>K[e.key]=1);addEventListener('keyup',e=>K[e.key]=0);
+function step(dt){t+=dt;if(st!=='play')return;
+ const kx=(K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0),ky=(K.ArrowDown||K.s?1:0)-(K.ArrowUp||K.w?1:0);
+ if(kx||ky){tx=Math.max(8,Math.min(172,tx+kx*110*dt));ty=Math.max(44,Math.min(236,ty+ky*110*dt));pressed=true}
+ slowed=clouds.some(c=>Math.abs(ax-c.x)<c.w/2&&Math.abs(ay-c.y)<10);
+ const k=(pressed?9:3)*(slowed?.4:1);ax+=(tx-ax)*Math.min(1,dt*k);ay+=(ty-ay)*Math.min(1,dt*k);
+ ax=Math.max(8,Math.min(172,ax));ay=Math.max(44,Math.min(236,ay));
+ clouds.forEach(c=>{c.x+=c.vx*dt;if(c.x<-c.w)c.x=W+c.w});
+ tl-=dt;if(tl<=0){tl=ROUND;miss++;fr=[];say('天使','時間到了，碎片散開了。已收的還在，再來一輪。')}
+ spawn-=dt;if(spawn<=0&&fr.length<5){spawn=rr(.55,1);fr.push({x:rr(20,160),y:rr(54,226),vx:-rr(5,12),ph:rr(0,6),life:4.2})}
+ for(const f of fr){f.life-=dt;f.x+=f.vx*dt;if(!f.dead&&Math.hypot(ax-f.x,ay-(f.y+Math.sin(t*2+f.ph)*3))<13){f.dead=1;got++;fly.push({x:f.x,y:f.y,t:0,i:got-1});for(let s=0;s<8;s++)sparks.push({x:f.x,y:f.y,a:s*.785,t:0});
+  const m=got;say('天使',m>=NEED?'十二片都收齊了！':m===6?'收到一半了。':m===1?'第一片！好消息的光。':'又一片。');}
+ }
+ fr=fr.filter(f=>!f.dead&&f.life>0&&f.x>-10);
+ if(!tips.c&&slowed){tips.c=1;say('天使','烏雲讓我變慢了，繞過去比較快。')}
+ fly.forEach(f=>f.t+=dt);fly=fly.filter(f=>f.t<.5);sparks.forEach(s=>s.t+=dt);sparks=sparks.filter(s=>s.t<.5);
+ upd();
+ if(got>=NEED){st='fin';tips.f=0}}
+let fin=0;
+function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function glow(cx,cy,r,c,a){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
+ x.globalAlpha=a;x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+{const c=bg.getContext('2d'),g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05040f');g.addColorStop(.55,'#15123a');g.addColorStop(1,'#2d2552');c.fillStyle=g;c.fillRect(0,0,W,H)}
+const vg=document.createElement('canvas');vg.width=W;vg.height=H;
+{const c=vg.getContext('2d'),g=c.createRadialGradient(90,150,50,90,150,220);g.addColorStop(0,'rgba(5,4,15,0)');g.addColorStop(1,'rgba(5,4,15,.75)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+function cloud(cx,cy,w,col,top){const h=8;R(cx-w/2,cy,w,h,col);R(cx-w/2+6,cy-5,w*.4,6,col);R(cx+w*.05,cy-8,w*.35,9,col);R(cx-w/2+3,cy+h,w-6,3,top)}
+function shard(cx,cy,s,c1,c2){R(cx-1,cy-5*s,2,10*s,c1);R(cx-2,cy-3*s,4,6*s,c1);R(cx-3,cy-s,6,2*s,c2);R(cx,cy-3*s,1,6*s,'#fff')}
+function draw(){
+ x.drawImage(bg,0,0);
+ for(let i=0;i<40;i++){x.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.3+i));R(hs(i)*W,hs(i+40)*230,1,1,'#fff6d6')}x.globalAlpha=1;
+ glow(34,52,30,'#fff2c0',.3);R(30,48,8,8,'#fff2c0');R(32,48,8,8,'#05040f');R(34,48,6,8,'#fff2c0');
+ for(let i=0;i<4;i++){const cx=((hs(i)*W*2+W-t*(4+i*1.5))%(W+60)+W+60)%(W+60)-30;cloud(cx,200+i*14,60+i*8,'#1d1a3e','#14122e')}
+ for(const c of clouds){cloud(c.x,c.y,c.w,'#2c2850','#201c40');glow(c.x,c.y,c.w*.7,'#8fd8ff',.07)}
+ for(const f of fr){const fy=f.y+Math.sin(t*2+f.ph)*3,blink=f.life<1.2&&Math.floor(t*10)%2;if(blink)x.globalAlpha=.35;
+  glow(f.x,fy,16,'#ffe9a0',.5);shard(f.x,fy,1,'#ffe9a0','#ffd27a');x.globalAlpha=1}
+ for(const s of sparks){const a=1-s.t/.5;x.globalAlpha=a;R(s.x+Math.cos(s.a)*s.t*34,s.y+Math.sin(s.a)*s.t*34,2,2,'#ffe9a0');x.globalAlpha=1}
+ const by=Math.sin(t*3)*1.5,fl=Math.floor(t*10)&1,wy=fl?-3:2;
+ R(ax-11,ay-4+wy,8,3,'#bfeaff');R(ax+4,ay-4+wy,8,3,'#bfeaff');R(ax-8,ay-7+wy,4,3,'#e8f8ff');R(ax+5,ay-7+wy,4,3,'#e8f8ff');R(ax-13,ay-1+wy,3,2,'#8fd8ff');R(ax+11,ay-1+wy,3,2,'#8fd8ff');
+ R(ax-3,ay-5+by,7,11,'#f2fbff');R(ax-3,ay+3+by,7,3,'#cfe8ff');R(ax-2,ay-10+by,5,5,'#ffe9d0');R(ax-3,ay-12+by,7,1,'#ffe9a0');R(ax-1,ay-9+by,1,1,'#2a1a14');R(ax+1,ay-9+by,1,1,'#2a1a14');
+ glow(ax,ay,30,'#8fd8ff',slowed?.3:.55);
+ for(const f of fly){const p=f.t/.5,sx=140+(f.i%4)*10,sy=40+Math.floor(f.i/4)*10;shard(f.x+(sx-f.x)*p,f.y+(sy-f.y)*p,1,'#ffe9a0','#ffd27a')}
+ x.drawImage(vg,0,0);
+ if(slowed){x.fillStyle='rgba(30,28,70,.25)';x.fillRect(0,0,W,H)}
+ R(134,28,44,38,'rgba(11,10,26,.72)');R(134,28,44,1,'#8fd8ff');R(134,65,44,1,'#8fd8ff');R(134,28,1,38,'#8fd8ff');R(177,28,1,38,'#8fd8ff');
+ for(let i=0;i<NEED;i++){const cx=140+(i%4)*10,cy=34+Math.floor(i/4)*10;R(cx,cy,6,8,'#1c1a3a');if(i<got){shard(cx+3,cy+4,.7,'#ffe9a0','#ffd27a');glow(cx+3,cy+4,8,'#ffe9a0',.35)}}
+ const p=Math.max(0,tl/ROUND);R(0,26,W,2,'rgba(255,255,255,.1)');R(0,26,Math.round(W*p),2,p<.25?'#ff9a9a':'#8fd8ff');
+ if(st==='fin'){fin+=.016;glow(ax,ay,60+fin*80,'#fff6d6',Math.min(.7,fin*.8));if(fin>1.2){st='done';fin=0;$('sum').textContent='十二片光碎片都收進了懷裡。共失誤 '+miss+' 次。';$('done').classList.remove('hide');say('天使','好消息的光，都收齊了。')}}}
+let last=performance.now();
+(function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
+</script></body></html>
