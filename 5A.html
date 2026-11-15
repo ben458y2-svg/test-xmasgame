@@ -16,7 +16,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 2cqw) 4cqw 0;font-size:3.6cqw;display:flex;justify-content:space-between;text-shadow:0 .4cqw 0 #000}
 .top b{color:var(--gold);letter-spacing:.12em}
 #sub{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 10cqw);text-align:center;font-size:3.3cqw;opacity:.85;text-shadow:0 .3cqw 0 #000}
-#dl{position:absolute;left:3cqw;right:3cqw;bottom:calc(env(safe-area-inset-bottom,0px) + 3cqw);background:var(--panel);border:.5cqw solid var(--gold);border-radius:2.5cqw;padding:3cqw 4cqw;font-size:3.9cqw;line-height:1.55;min-height:19cqw;pointer-events:none}
+#dl{position:absolute;left:3cqw;right:3cqw;bottom:calc(env(safe-area-inset-bottom,0px) + 3cqw);background:var(--panel);border:.5cqw solid var(--gold);border-radius:2.5cqw;padding:2.6cqw 4cqw;font-size:3.7cqw;line-height:1.5;min-height:19cqw;pointer-events:none}
+#lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lay .t{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;text-shadow:0 .3cqw 0 rgba(0,0,0,.9),0 0 1.4cqw rgba(0,0,0,.8)}
+#lay .lb{font-size:3.7cqw;color:rgba(255,255,255,.75)}
+#lay .lb.cur{color:#ffcf6b}
+#lay .hn{font-size:4cqw;color:#fff}
 button{font:inherit;color:#2a1808;background:var(--gold);border:0;border-radius:999px;padding:2.4cqw 7cqw;font-size:4.2cqw;font-weight:700;box-shadow:0 0 3cqw var(--gold)}
 .ov{position:absolute;inset:0;background:rgba(16,9,4,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;text-align:center;font-size:4.1cqw;line-height:1.6}
 .ov h2{margin:0;color:var(--gold);font-size:6cqw}
@@ -31,6 +36,7 @@ button{font:inherit;color:#2a1808;background:var(--gold);border:0;border-radius:
 <div id="g">
 <canvas id="c" width="180" height="320"></canvas>
 <div class="blur"></div>
+<div id="lay"></div>
 <div class="top"><span>第5章　降臨</span><b>約瑟與瑪利亞｜新的生命</b></div>
 <div id="sub">不設倒數，慢慢來</div>
 <div id="dl"></div>
@@ -66,11 +72,15 @@ P(g,0,186,180,3,'#2a1a0c');
 // pixels
 const SK='#e0a878';
 function body(x,rb,sh,top){p(x-3,-26,6,2,top);p(x-3,-25,6,5,SK);p(x-2,-23,1,1,'#222');p(x+1,-23,1,1,'#222');p(x-4,-20,8,18,rb);p(x+1,-20,3,18,sh);p(x-5,-19,2,9,rb);p(x+3,-19,2,9,sh);p(x-5,-10,2,2,SK);p(x+3,-10,2,2,SK);p(x-3,-2,3,2,'#2a1a10');p(x+1,-2,3,2,'#2a1a10')}
-const ORDER=['hay','hay','cloth','band','pil'],LAB=['乾草','乾草','布料','襁褓帶','小枕'],TX=[22,56,90,124,158],TY=262;
+const ORDER=['hay','hay','cloth','band','pil'],LAB=['乾草','乾草','布料','襁褓帶','小枕'],TX=[22,56,90,124,158],TY=245;
 const MX=90,MY=204;let st=-1,ph='idle',T=0,last=0,drag=-1,dp=[0,0],t0=0,lg='',ev=0,shake=0;
 const say=s=>{if(lg!=s){lg=s;$('dl').innerHTML=s}};
 function begin(){st=0;ph='play';drag=-1;ev=0;$('intro').style.display=$('win').style.display='none';say('約瑟：「乾草、布料、馬槽……這次我一樣都沒忘。」<br>瑪利亞：「謝謝你。也謝謝那些一路幫助我們的人。」')}
 $('go').onclick=begin;$('rb').onclick=begin;
+// 道具名稱與提示改用 DOM 文字（避免畫布放大後模糊），托盤整體上移以避開對話框
+const lay=$('lay'),mkEl=(c,s)=>{const e=document.createElement('div');e.className='t '+c;e.textContent=s;lay.appendChild(e);return e},put=(e,ux,uy)=>{e.style.left=ux*100/180+'cqw';e.style.top=uy*100/180+'cqw'};
+const labEls=LAB.map((n,k)=>{const e=mkEl('lb',n);put(e,TX[k],259.5);return e}),hintEl=mkEl('hn','拖曳到馬槽 ↑');
+function syncDom(show){labEls.forEach((e,k)=>{const v=show&&k>=st;e.style.display=v?'':'none';e.classList.toggle('cur',k==st)});const hv=show&&st==0&&drag<0;hintEl.style.display=hv?'':'none';if(hv)put(hintEl,90,219+Math.sin(T*5)*2)}
 const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*180,(e.clientY-b.top)/b.height*320]};
 cv.addEventListener('pointerdown',e=>{if(ph!='play')return;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);dp=[x,y];
  const i=TX.findIndex((tx,k)=>k>=st&&Math.abs(tx-x)<16&&Math.abs(TY-y)<18);
@@ -118,10 +128,11 @@ function frame(now){
  if(bt>1.2)for(let k=0;k<12;k++){const q=(T*.4+k/12)%1;ctx.fillStyle=`rgba(255,246,200,${1-q})`;ctx.fillRect((MX+Math.cos(k*2.1)*(8+q*26))|0,(MY-26-q*40)|0,2,2)}
  ctx.globalCompositeOperation='source-over';
  // tray
- if(st>=0&&st<5&&ph=='play'){p(4,246,172,32,'rgba(20,10,4,.78)');ctx.fillStyle='#fff';ctx.font='7px sans-serif';ctx.textAlign='center';
-  TX.forEach((x,k)=>{const used=k<st,cur=k==st;if(!used&&!(drag==k)){if(cur){p(x-17,248,34,28,'rgba(255,207,107,.25)');p(x-17,248,34,1,'#ffcf6b');p(x-17,275,34,1,'#ffcf6b')}ico(ORDER[k],x-12,TY-14,3,cur?1:.45)}ctx.fillStyle=cur?'#ffcf6b':'rgba(255,255,255,.55)';ctx.fillText(LAB[k],x,284)});
-  if(drag>=0){ico(ORDER[drag],dp[0]-16,dp[1]-34,4)}
-  if(st==0&&drag<0){const a=T*2%2/2;ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 8px sans-serif';ctx.fillText('拖曳到馬槽 ↑',90,240+Math.sin(T*5)*2)}}
+ const showTray=st>=0&&st<5&&ph=='play';
+ if(showTray){p(4,227,172,38,'rgba(20,10,4,.82)');
+  TX.forEach((x,k)=>{const used=k<st,cur=k==st;if(!used&&!(drag==k)){if(cur){p(x-17,228,34,36,'rgba(255,207,107,.25)');p(x-17,228,34,1,'#ffcf6b');p(x-17,263,34,1,'#ffcf6b')}ico(ORDER[k],x-12,TY-14,3,cur?1:.45)}});
+  if(drag>=0){ico(ORDER[drag],dp[0]-16,dp[1]-34,4)}}
+ syncDom(showTray);
  // vignette
  const v=ctx.createRadialGradient(90,190,50,90,190,190);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(8,4,2,${.65-lit*.25})`);ctx.fillStyle=v;ctx.fillRect(0,0,180,320);
  ctx.restore();requestAnimationFrame(frame)}

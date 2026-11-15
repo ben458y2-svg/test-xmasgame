@@ -17,9 +17,9 @@ body{display:grid;place-items:center}
 #top b{color:var(--c);letter-spacing:.3cqw}#top span{opacity:.85}
 #bar{position:absolute;top:9cqw;left:4cqw;width:46cqw;height:1.6cqw;border-radius:2cqw;background:rgba(255,255,255,.12);overflow:hidden}
 #bf{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),#fff2c0)}
-#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3cqw;opacity:.75}
+#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3.5cqw;opacity:.95;text-shadow:0 .3cqw 0 #000}
 #dlg{position:absolute;left:3.5cqw;right:3.5cqw;bottom:3.5cqw;min-height:22cqw;padding:3cqw 3.8cqw;border:.5cqw solid var(--c);border-radius:3cqw;background:rgba(11,10,26,.82);box-shadow:0 0 5cqw rgba(255,179,71,.3)}
-#dlg b{display:block;font-size:3.2cqw;color:var(--c);margin-bottom:1cqw}
+#dlg b{display:block;font-size:3.7cqw;color:var(--c);margin-bottom:1cqw}
 #dlg p{margin:0;font-size:4cqw;line-height:1.5}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;background:rgba(11,10,26,.9);text-align:center}
 .ov h2{margin:0;font-size:6cqw;color:var(--c)}
@@ -29,20 +29,30 @@ body{display:grid;place-items:center}
 button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#2a1500;background:var(--c);border:0;border-radius:6cqw;box-shadow:0 0 4cqw rgba(255,179,71,.55)}
 #rot{display:none;z-index:9;position:fixed}
 @media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
+#lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lay .t{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;text-shadow:0 .3cqw 0 rgba(0,0,0,.85),0 0 1.4cqw rgba(0,0,0,.8)}
+#lay .nm{font-size:3.7cqw;color:#f6e2b0}
+#lay .ct{font-size:4.6cqw;color:#ffd27a}
+#lay .ins{font-size:4.1cqw;color:#f6e2b0}
+#lay .sn{font-size:4.4cqw;color:#7a5f30;text-shadow:none}
+#lay .lc{position:absolute;transform:translate(-50%,-50%);width:84.4cqw;height:11.1cqw;display:flex;align-items:center;justify-content:center;font-size:4.3cqw;font-weight:700;color:#3a2410;white-space:nowrap}
+#lay .lc.fr{background:#f2e8d0;border-top:.6cqw solid #ffd27a;border-bottom:.6cqw solid #c8b888;box-shadow:0 .6cqw 0 rgba(0,0,0,.35)}
+#lay .lc.dg{z-index:3;box-shadow:0 0 8cqw rgba(255,210,122,.6),0 .6cqw 0 rgba(0,0,0,.35)}
+.item small{font-size:3.5cqw}
 .hide{display:none!important}
 </style></head><body>
 <div id="f">
-<canvas id="cv"></canvas><i class="tt"></i><i class="tb"></i>
+<canvas id="cv"></canvas><div id="lay"></div><i class="tt"></i><i class="tb"></i>
 <div id="top"><b>約瑟與瑪利亞 · 第 3 章</b><span>分類拖曳＋組信</span></div>
 <div id="bar"><u id="bf"></u></div><div id="miss"></div>
 <div id="dlg"><b id="who">瑪利亞</b><p id="tx"></p></div>
 <div id="intro" class="ov"><h2>分類拖曳＋組信</h2>
-<p>第一步：把受贈的物資拖進對應的籃子（飲食、衣物、照明）。<br>第二步：把四句話依序拖進信紙，寫成給主人的感謝信。<br>放錯會彈回去，沒有失敗。</p>
+<p>第一步：把受贈的物資拖進對應的籃子（飲食、衣物、照明）。<br>第二步：把四句話依序拖進信紙，寫成給牧羊人的感謝信。<br>放錯會彈回去，沒有失敗。</p>
 <div class="item">任務：整理物資、寫一封感謝信</div>
 <button id="go">開始</button></div>
 <div id="done" class="ov hide"><h2>信寫好了</h2>
 <p id="sum"></p>
-<div class="item">感謝信（暫定名稱）<br><small>來源與去向<br>請對照原文件確認</small></div>
+<div class="item">感謝信<br><small>已送往【牧羊人】</small></div>
 <button id="again">再玩一次</button></div>
 <div id="rot" class="ov"><h2>請轉直向</h2></div>
 </div>
@@ -61,7 +71,7 @@ const SP=[
  [[3,2,6,2,'#8a6a3a'],[2,4,8,6,'#c8a060'],[5,0,2,2,'#ffe27a'],[4,5,4,3,'#ffe27a'],[2,10,8,2,'#8a6a3a']],
  [[2,6,8,4,'#4a3a2a'],[4,3,2,4,'#ff9a3a'],[5,1,1,3,'#ffe27a'],[3,5,2,2,'#ff6a3a']]];
 const NAME=['水袋','乾糧','橄欖','毯子','嬰孩布料','涼鞋','油燈','火種'],CAT=[0,0,0,1,1,1,2,2];
-const LET=['親愛的客棧主人，','謝謝你在夜裡為我們開門，','願平安與光常伴著你們一家。','約瑟與瑪利亞　敬上'];
+const LET=['親愛的牧羊人，','謝謝你送來我們缺少的物資，','願平安與光常伴著你。','約瑟與瑪利亞　敬上'];
 const SY=[40,64,88,112];
 let st='intro',items=[],cards=[],drag=null,miss=0,consec=0,hintT=0,t=0,sealT=0,placedN=[0,0,0],stage=1;
 function say(w,s){$('who').textContent=w;$('tx').textContent=s}
@@ -80,7 +90,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=pt(e);drag.x=
 function drop(){if(!drag)return;const d=drag;drag=null;
  if(stage===1){let hit=-1;for(let i=0;i<3;i++)if(d.x>BX[i]-4&&d.x<BX[i]+BW+4&&d.y>BY-14&&d.y<BY+BH)hit=i;
   if(hit===d.cat){d.placed=1;d.bn=placedN[hit]++;consec=0;say('瑪利亞',NAME[d.id]+'放進'+CATS[hit]+'籃了。');
-   if(items.every(i=>i.placed)){stage=2;say('約瑟','物資都整理好了。我們寫封信謝謝主人吧。依序把句子拖進信紙。')}}
+   if(items.every(i=>i.placed)){stage=2;say('約瑟','物資都整理好了。我們寫封信謝謝牧羊人吧。依序把句子拖進信紙。')}}
   else if(hit>=0){miss++;consec++;say('瑪利亞',NAME[d.id]+'不是放這一籃的。'+(consec>=2?'提示：它屬於「'+CATS[d.cat]+'」。':'再想想。'))}
   upd();return}
  let hit=-1,bd=99;for(let i=0;i<4;i++){const dd=Math.abs(d.y-(SY[i]+10));if(dd<14&&dd<bd&&d.x>10&&d.x<170){bd=dd;hit=i}}
@@ -91,7 +101,7 @@ function drop(){if(!drag)return;const d=drag;drag=null;
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,drop));
 function step(dt){t+=dt;if(hintT>0)hintT-=dt;
  for(const o of items.concat(cards)){if(!o.placed&&o!==drag){o.x+=(o.hx-o.x)*Math.min(1,dt*12);o.y+=(o.hy-o.y)*Math.min(1,dt*12)}}
- if(st==='seal'){sealT+=dt;if(sealT>1.6){st='done';$('sum').textContent='物資分好了，感謝信也寫好了。共失誤 '+miss+' 次。';$('done').classList.remove('hide');say('瑪利亞','主人收到會很高興的。')}}}
+ if(st==='seal'){sealT+=dt;if(sealT>1.6){st='done';$('sum').textContent='物資分好了，感謝信也寫好了。共失誤 '+miss+' 次。';$('done').classList.remove('hide');say('瑪利亞','牧羊人收到會很高興的。')}}}
 function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
 function glow(cx,cy,r,c,a){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
  x.globalAlpha=a;x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
@@ -108,23 +118,32 @@ function draw(){
  x.drawImage(bg,0,0);glow(150,30,70,'#ffb347',.35);glow(24,30,40,'#ffb347',.2);
  R(20,24,6,10,'#d8c9a0');R(22,18,2,6,'#ffe27a');R(22,16,2,3,'#fff6d6');
  if(stage===1&&st!=='intro'||st==='intro'){
-  if(stage===1){txt('把物資拖進對應的籃子',90,42,'#e8c98a',8);
+  if(stage===1){
    for(let i=0;i<3;i++){basket(i)}
-   for(const it of items){if(!it.placed){const dg=it===drag;if(dg)glow(it.x,it.y,20,'#ffd27a',.5);R(it.x-12,it.y+11,24,2,'rgba(0,0,0,.35)');spr(it.id,it.x,it.y,dg?2.4:2);if(!dg)txt(NAME[it.id],it.x,it.y+19,'#e8c98a',7)}}
+   for(const it of items){if(!it.placed){const dg=it===drag;if(dg)glow(it.x,it.y,20,'#ffd27a',.5);R(it.x-12,it.y+11,24,2,'rgba(0,0,0,.35)');spr(it.id,it.x,it.y,dg?2.4:2);}}
    for(const it of items)if(it.placed){const bx=BX[it.cat],n=it.bn;spr(it.id,bx+12+(n%3)*11,BY+8+Math.floor(n/3)*10,1.1)}
-   for(let i=0;i<3;i++){R(bx2(i),BY+22,BW,BH-24,'rgba(122,90,48,.35)');txt(CATS[i],BX[i]+BW/2,BY+BH+6,'#ffd27a',9)}}}
+   for(let i=0;i<3;i++){R(bx2(i),BY+22,BW,BH-24,'rgba(122,90,48,.35)')}}}
  if(stage===2){
   R(8,34,164,108,'#e8d8b0');R(8,34,164,2,'#fff2c8');R(8,140,164,2,'#b8a070');R(8,34,2,108,'#c8b888');R(170,34,2,108,'#c8b888');
   for(let i=0;i<4;i++){const filled=cards.find(c=>c.placed&&c.o===i);R(14,SY[i],152,20,filled?'rgba(255,179,71,.18)':'rgba(120,90,50,.12)');
-   if(!filled)txt(String.fromCharCode(0x2460+i),24,SY[i]+10,'#a08850',9);
+   ;
    if(hintT>0&&drag&&drag.o===i){x.globalAlpha=.6+.4*Math.sin(t*12);R(14,SY[i],152,20,'rgba(255,179,71,.5)');x.globalAlpha=1}}
-  for(const c of cards){if(c.placed)txt(LET[c.o],90,c.y,'#3a2410',9)}
+  
   R(150,128,18,3,'#a08850');R(166,122,2,10,'#6a4a20');R(164,118,6,5,'#f2e8d0');
   for(const c of cards){if(c.placed)continue;const dg=c===drag;if(dg)glow(c.x,c.y,50,'#ffd27a',.35);
-   R(c.x-76,c.y-10,152,20,'rgba(0,0,0,.35)');R(c.x-76,c.y-11,152,20,'#f2e8d0');R(c.x-76,c.y-11,152,2,'#ffd27a');R(c.x-76,c.y+7,152,2,'#c8b888');txt(LET[c.o],c.x,c.y-1,'#3a2410',9)}
+   }
   if(st==='seal'||st==='done'){const p=Math.min(1,sealT/.5);x.globalAlpha=p;glow(90,128,30,'#ff6a3a',.5*p);R(82,120+(1-p)*-12,16,16,'#a02020');R(84,122+(1-p)*-12,12,12,'#c03030');R(88,124+(1-p)*-12,4,8,'#e86a6a');x.globalAlpha=1}}
- x.drawImage(vg,0,0)}
+ x.drawImage(vg,0,0);sync()}
 function bx2(i){return BX[i]}
+// 所有非對話文字改用 DOM 繪製，避免低解析度畫布放大後模糊
+const lay=$('lay'),mk=(c,s)=>{const e=document.createElement('div');e.className=c;e.textContent=s;lay.appendChild(e);return e},pos=(e,ux,uy)=>{e.style.left=ux*100/W+'cqw';e.style.top=uy*100/W+'cqw'};
+const insEl=mk('t ins','把物資拖進對應的籃子');pos(insEl,90,42);
+const nmEl=NAME.map(n=>mk('t nm',n)),ctEl=CATS.map((c,i)=>{const e=mk('t ct',c);pos(e,BX[i]+BW/2,BY+BH+6);return e}),snEl=[0,1,2,3].map(i=>{const e=mk('t sn',String.fromCharCode(0x2460+i));pos(e,24,SY[i]+10);return e}),lcEl=[0,1,2,3].map(()=>mk('lc fr',''));
+function sync(){const s1=stage===1,s2=stage===2;
+ insEl.style.display=s1?'':'none';ctEl.forEach(e=>e.style.display=s1?'':'none');
+ items.forEach(it=>{const e=nmEl[it.id],v=s1&&!it.placed&&it!==drag;e.style.display=v?'':'none';if(v)pos(e,it.x,it.y+19)});
+ snEl.forEach((e,i)=>{e.style.display=s2&&!cards.some(c=>c.placed&&c.o===i)?'':'none'});
+ lcEl.forEach((e,i)=>{const c=cards[i];if(!c||!s2){e.style.display='none';return}e.style.display='';if(e._o!==c.o){e.textContent=LET[c.o];e._o=c.o}e.classList.toggle('fr',!c.placed);e.classList.toggle('dg',c===drag);pos(e,c.x,c.placed?c.y+1:c.y-1)})}
 let last=performance.now();
 (function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
 </script></body></html>

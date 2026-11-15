@@ -12,14 +12,17 @@ body{display:grid;place-items:center}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
 .tt,.tb{position:absolute;left:0;right:0;pointer-events:none;backdrop-filter:blur(1.6px);-webkit-backdrop-filter:blur(1.6px)}
 .tt{top:0;height:10%;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
-.tb{bottom:0;height:24%;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
+.tb{bottom:0;height:12%;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
 #top{position:absolute;top:0;left:0;right:0;padding:2.4cqw 4cqw;background:linear-gradient(rgba(11,10,26,.85),rgba(11,10,26,0));font-size:3.6cqw;display:flex;gap:2cqw;align-items:baseline}
 #top b{color:var(--c);letter-spacing:.3cqw}#top span{opacity:.85}
 #bar{position:absolute;top:9cqw;left:4cqw;width:46cqw;height:1.6cqw;border-radius:2cqw;background:rgba(255,255,255,.12);overflow:hidden}
 #bf{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--g))}
-#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3cqw;opacity:.7}
+#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3.5cqw;opacity:.95;text-shadow:0 .3cqw 0 #000}
+#lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lay .t{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;font-size:3.9cqw;color:#cfeeff;text-shadow:0 .3cqw 0 rgba(0,0,0,.9),0 0 1.4cqw rgba(0,0,0,.8)}
+#lay .fl{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:4.8cqw;color:#ff9ab0;white-space:nowrap;text-shadow:0 .35cqw 0 #000,0 0 1.6cqw #000}
 #dlg{position:absolute;left:3.5cqw;right:3.5cqw;bottom:3.5cqw;min-height:22cqw;padding:3cqw 3.8cqw;border:.5cqw solid var(--c);border-radius:3cqw;background:rgba(11,10,26,.82);box-shadow:0 0 5cqw rgba(143,216,255,.3)}
-#dlg b{display:block;font-size:3.2cqw;color:var(--c);margin-bottom:1cqw}
+#dlg b{display:block;font-size:3.6cqw;color:var(--c);margin-bottom:1cqw}
 #dlg p{margin:0;font-size:4cqw;line-height:1.5}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;background:rgba(11,10,26,.9);text-align:center}
 .ov h2{margin:0;font-size:6cqw;color:var(--c)}
@@ -32,12 +35,12 @@ button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#
 .hide{display:none!important}
 </style></head><body>
 <div id="f">
-<canvas id="cv"></canvas><i class="tt"></i><i class="tb"></i>
+<canvas id="cv"></canvas><div id="lay"></div><i class="tt"></i><i class="tb"></i>
 <div id="top"><b>天使 · 第 4 章</b><span>沿線描圖</span></div>
 <div id="bar"><u id="bf"></u></div><div id="miss"></div>
 <div id="dlg"><b id="who">天使</b><p id="tx"></p></div>
 <div id="intro" class="ov"><h2>沿線描圖</h2>
-<p>從高處俯瞰夜裡的小城。<br>按住天使的光，沿著發亮的路線一路拖到廣場；偏離太遠會退回上一個檢查點。<br>抵達後，找出掛著相同記號的馬廄。</p>
+<p>從高處俯瞰夜裡的小城。<br>按住天使的光，沿著發亮的路線一路拖到廣場；偏離太遠會退回上一個檢查點。<br>路上會有東西掉落，地上出現的紅圈就是落點，被砸中會退回幾步。<br>抵達後，找出掛著相同記號的馬廄。</p>
 <div class="item">收到道具：馬廄辨識記號<br><small>來自 牧羊人 第 3 章</small></div>
 <button id="go">出發</button></div>
 <div id="done" class="ov hide"><h2>找到馬廄了</h2>
@@ -50,18 +53,20 @@ button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#
 const $=id=>document.getElementById(id),cv=$('cv'),x=cv.getContext('2d');
 const W=180,H=320;cv.width=W;cv.height=H;
 const hs=n=>{n=Math.sin(n*127.1)*43758.5;return n-Math.floor(n)};
-const KP=[[24,232],[60,226],[112,220],[152,202],[140,176],[94,168],[48,158],[32,136],[62,122],[90,112]];
+const KP=[[20,228],[52,232],[84,226],[116,226],[146,216],[160,200],[150,184],[118,188],[90,180],[60,188],[30,182],[20,164],[40,150],[72,154],[104,146],[134,152],[158,142],[150,126],[124,124],[100,126],[90,114]];
+const rr=(a,b)=>a+Math.random()*(b-a),LEAD=1.1;
 const PX=[],PYs=[];
 {const P=[KP[0],...KP,KP[KP.length-1]];
  for(let i=1;i<P.length-2;i++){for(let k=0;k<30;k++){const u=k/30,u2=u*u,u3=u2*u,f=(a,b,c,d)=>.5*((2*b)+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);
   PX.push(f(P[i-1][0],P[i][0],P[i+1][0],P[i+2][0]));PYs.push(f(P[i-1][1],P[i][1],P[i+1][1],P[i+2][1]))}}}
-const N=PX.length,CP=[Math.floor(N*.34),Math.floor(N*.67)];
+const N=PX.length,CP=[Math.floor(N*.25),Math.floor(N*.5),Math.floor(N*.75)];
 const GL=[['...#...','...#...','.#####.','#######','.#####.','..#.#..','.#...#.'],['...#...','..###..','..#.#..','.#####.','.#...#.','#######','.......'],['..###..','.#...#.','#..#..#','#.###.#','#..#..#','.#...#.','..###..']];
 const SX=[30,90,150],SY=62;
 function glyph(k,cx,cy,u,c){x.fillStyle=c;GL[k].forEach((r,j)=>{for(let i=0;i<7;i++)if(r[i]==='#')x.fillRect(Math.round(cx-3.5*u+i*u),Math.round(cy-3.5*u+j*u),u,u)})}
-let st='intro',ci=0,grab=false,stun=0,miss=0,mark=0,ans=0,gl=[0,1,2],wrong=[0,0,0],t=0,fin=0,cpPass=[0,0],flash=0;
+let st='intro',ci=0,grab=false,stun=0,miss=0,mark=0,ans=0,gl=[0,1,2],wrong=[0,0,0],t=0,fin=0,cpPass=[0,0,0],flash=0,db=[],dust=[],dbT=2,tipD=0,fl=[];
 function say(w,s){$('who').textContent=w;$('tx').textContent=s}
-function reset(){ci=0;grab=false;stun=0;miss=0;cpPass=[0,0];wrong=[0,0,0];mark=Math.floor(Math.random()*3);ans=Math.floor(Math.random()*3);{const o=[0,1,2].filter(g=>g!==mark);let k=0;gl=[0,1,2].map(i=>i===ans?mark:o[k++])}fin=0;st='trace';
+function float(m,ux,uy){const e=document.createElement('div');e.className='fl';e.textContent=m;e.style.left=ux*100/W+'cqw';e.style.top=uy*100/W+'cqw';$('lay').appendChild(e);fl.push({e,x:ux,y:uy,t:0})}
+function reset(){ci=0;grab=false;stun=0;miss=0;cpPass=[0,0,0];db=[];dust=[];dbT=2;tipD=0;fl.forEach(f=>f.e.remove());fl=[];wrong=[0,0,0];mark=Math.floor(Math.random()*3);ans=Math.floor(Math.random()*3);{const o=[0,1,2].filter(g=>g!==mark);let k=0;gl=[0,1,2].map(i=>i===ans?mark:o[k++])}fin=0;st='trace';
  $('intro').classList.add('hide');$('done').classList.add('hide');upd();say('天使','按住我的光，沿著路線走。')}
 function upd(){$('bf').style.width=Math.min(100,ci/(N-1)*100)+'%';$('miss').textContent='失誤 '+miss+' 次（不影響通關）'}
 $('go').onclick=reset;$('again').onclick=reset;say('天使','（對白為暫擬，正式版以原腳本為準）');
@@ -74,12 +79,20 @@ cv.addEventListener('pointerdown',e=>{const[px,py]=pt(e);
 cv.addEventListener('pointermove',e=>{if(!grab||st!=='trace')return;const[px,py]=pt(e);
  let bi=-1,bd=1e9;for(let i=Math.max(0,ci-10);i<Math.min(N,ci+26);i++){const d=Math.hypot(px-PX[i],py-PYs[i]);if(d<bd){bd=d;bi=i}}
  if(bd<15)ci=Math.max(ci,bi-0);
- else if(Math.hypot(px-PX[ci],py-PYs[ci])>28){grab=false;stun=.8;flash=.4;miss++;const back=cpPass[1]?CP[1]:cpPass[0]?CP[0]:0;ci=back;say('天使','光飄離了路線，回到上一個檢查點。')}
- for(let k=0;k<2;k++)if(!cpPass[k]&&ci>=CP[k]){cpPass[k]=1;say('天使','通過檢查點。繼續沿著光走。')}
+ else if(Math.hypot(px-PX[ci],py-PYs[ci])>28){grab=false;stun=.8;flash=.4;miss++;const back=cpPass[2]?CP[2]:cpPass[1]?CP[1]:cpPass[0]?CP[0]:0;ci=back;say('天使','光飄離了路線，回到上一個檢查點。')}
+ for(let k=0;k<3;k++)if(!cpPass[k]&&ci>=CP[k]){cpPass[k]=1;say('天使','通過檢查點。繼續沿著光走。')}
  if(ci>=N-3){ci=N-1;grab=false;st='pick';say('天使','抵達廣場了。找出和手上記號相同的馬廄。')}
  upd()});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>grab=false));
 function step(dt){t+=dt;if(stun>0)stun-=dt;if(flash>0)flash-=dt;wrong=wrong.map(v=>Math.max(0,v-dt));
+ fl.forEach(f=>{f.t+=dt;f.e.style.top=(f.y-f.t*20)*100/W+'cqw';f.e.style.opacity=Math.max(0,1-f.t)});fl.filter(f=>f.t>=1).forEach(f=>f.e.remove());fl=fl.filter(f=>f.t<1);
+ dust.forEach(d=>d.t+=dt);dust=dust.filter(d=>d.t<.5);
+ if(st==='trace'){dbT-=dt;
+  if(dbT<=0&&db.length<4&&ci>15){dbT=rr(.7,1.3);let j,n=0;do{j=Math.min(N-14,ci+Math.floor(rr(20,75)));n++}while(n<6&&db.some(d=>!d.hit&&Math.hypot(d.x-PX[j],d.y-PYs[j])<22));db.push({x:PX[j]+rr(-3,3),y:PYs[j]+rr(-3,3),t:0,k:Math.random()<.5?0:1});
+   if(!tipD){tipD=1;say('天使','地上出現紅圈，是東西要掉下來了，別停在圈裡。')}}
+  for(const d of db){d.t+=dt;if(!d.hit&&d.t>=LEAD){d.hit=1;for(let k=0;k<8;k++)dust.push({x:d.x,y:d.y,a:k*.785,t:0});
+   if(Math.hypot(PX[ci]-d.x,PYs[ci]-d.y)<13){const back=cpPass[2]?CP[2]:cpPass[1]?CP[1]:cpPass[0]?CP[0]:0;ci=Math.max(back,ci-30);grab=false;stun=.9;flash=.4;miss++;float('被砸中',d.x,d.y-8);say('天使','被砸到了，退回幾步。');upd()}}}
+  db=db.filter(d=>d.t<LEAD+.4)}else db=[];
  if(st==='fin'){fin+=dt;if(fin>1.8){st='done';$('sum').textContent='循著星光找到了掛著記號的馬廄。共失誤 '+miss+' 次。';$('done').classList.remove('hide');say('天使','位置已記下。')}}}
 function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
 function glow(cx,cy,r,c,a){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');
@@ -106,9 +119,14 @@ function stable(i){const cx=SX[i],lit=st==='pick'||st==='fin'||st==='done';
 function draw(){
  x.drawImage(bg,0,0);
  for(let i=0;i<N;i+=5){const on=i<=ci;x.globalAlpha=on?1:.35+.25*Math.sin(t*4-i*.2);R(PX[i],PYs[i],2,2,on?'#8fd8ff':'#6a8aa8');if(on)glow(PX[i],PYs[i],6,'#8fd8ff',.35);x.globalAlpha=1}
- for(let k=0;k<2;k++){const i=CP[k];R(PX[i]-3,PYs[i]-3,7,7,cpPass[k]?'#ffe9a0':'#6a8aa8');R(PX[i]-2,PYs[i]-2,5,5,'#14102a');R(PX[i],PYs[i],1,1,cpPass[k]?'#fff':'#6a8aa8')}
+ for(let k=0;k<3;k++){const i=CP[k];R(PX[i]-3,PYs[i]-3,7,7,cpPass[k]?'#ffe9a0':'#6a8aa8');R(PX[i]-2,PYs[i]-2,5,5,'#14102a');R(PX[i],PYs[i],1,1,cpPass[k]?'#fff':'#6a8aa8')}
  R(PX[0]-3,PYs[0]-3,7,7,'#6a8aa8');R(PX[0]-2,PYs[0]-2,5,5,'#14102a');
  for(let i=0;i<3;i++)stable(i);
+for(const d of db){const p=Math.min(1,d.t/LEAD);
+  if(!d.hit){x.globalAlpha=.4+.4*p;x.strokeStyle='#ff6a8a';x.lineWidth=1;x.beginPath();x.arc(d.x,d.y,13*(.4+.6*p),0,6.283);x.stroke();x.fillStyle='rgba(255,90,130,'+(.1+.2*p)+')';x.fill();x.globalAlpha=1;
+   const fy=d.y-(1-p*p)*120;if(d.k===0){R(d.x-5,fy-5,10,9,'#7e7e8c');R(d.x-5,fy-5,10,2,'#a8a8b8');R(d.x-4,fy+2,8,2,'#5a5a68')}else{R(d.x-6,fy-3,12,6,'#b8643a');R(d.x-6,fy-3,12,2,'#d8845a');R(d.x-4,fy+1,8,1,'#7a3c20')}}
+  else{x.globalAlpha=Math.max(0,1-(d.t-LEAD)/.4);const c=d.k===0?'#7e7e8c':'#b8643a';R(d.x-5,d.y+1,3,2,c);R(d.x+1,d.y+2,3,2,c);R(d.x-1,d.y-1,2,2,c);x.globalAlpha=1}}
+ for(const d of dust){x.globalAlpha=1-d.t/.5;R(d.x+Math.cos(d.a)*d.t*26,d.y+Math.sin(d.a)*d.t*14,2,2,'#cfc0e0');x.globalAlpha=1}
  const ax=PX[ci],ay=PYs[ci]+Math.sin(t*3)*1.5,dim=stun>0?.4:1;
  if(st==='trace'&&!grab&&stun<=0){const r=10+Math.sin(t*5)*3;x.globalAlpha=.6;for(let a=0;a<12;a++)R(ax+Math.cos(a*.5236)*r,ay+Math.sin(a*.5236)*r,1,1,'#fff');x.globalAlpha=1}
  x.globalAlpha=dim;
@@ -118,8 +136,9 @@ function draw(){
  for(let k=0;k<14;k++){const px=(hs(k)*W+Math.sin(t+k)*6),py=(hs(k+7)*H-t*6*(.4+hs(k+2))+H*3)%H;x.globalAlpha=.3+.3*Math.sin(t*2+k);R(px,py,1,1,'#cfeeff');x.globalAlpha=1}
  x.drawImage(vg,0,0);
  if(flash>0){x.fillStyle='rgba(255,200,220,'+flash*.3+')';x.fillRect(0,0,W,H)}
- R(138,26,38,38,'rgba(11,10,26,.75)');R(138,26,38,1,'#8fd8ff');R(138,63,38,1,'#8fd8ff');R(138,26,1,38,'#8fd8ff');R(175,26,1,38,'#8fd8ff');
- glyph(mark,157,44,3,'#ffe9a0');x.fillStyle='#cfeeff';x.font='bold 6px sans-serif';x.textBaseline='middle';x.fillText('馬廄記號',141,31)}
+ R(112,238,64,28,'rgba(11,10,26,.85)');R(112,238,64,1,'#8fd8ff');R(112,265,64,1,'#8fd8ff');R(112,238,1,28,'#8fd8ff');R(175,238,1,28,'#8fd8ff');
+ glyph(mark,129,252,3,'#ffe9a0')}
+const tgEl=document.createElement('div');tgEl.className='t';tgEl.textContent='目標記號';tgEl.style.left=155*100/W+'cqw';tgEl.style.top=252*100/W+'cqw';$('lay').appendChild(tgEl);
 let last=performance.now();
 (function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
 </script></body></html>

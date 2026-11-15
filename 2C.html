@@ -15,9 +15,18 @@ body{display:grid;place-items:center}
 .tb{bottom:0;height:26%;-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
 #top{position:absolute;top:0;left:0;right:0;padding:2.4cqw 4cqw;background:linear-gradient(rgba(11,10,26,.85),rgba(11,10,26,0));font-size:3.6cqw;display:flex;gap:2cqw;align-items:baseline}
 #top b{color:var(--c);letter-spacing:.3cqw}#top span{opacity:.85}
-#miss{position:absolute;top:9cqw;right:4cqw;font-size:3cqw;opacity:.7}
+#miss{position:absolute;top:9cqw;right:4cqw;font-size:3.5cqw;opacity:.95;text-shadow:0 .3cqw 0 #000}
+#lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lay .l{position:absolute;transform:translate(0,-50%);white-space:nowrap;font-weight:700;font-size:3.5cqw;color:#eafff1;text-shadow:0 .3cqw 0 rgba(0,0,0,.9),0 0 1.2cqw rgba(0,0,0,.7)}
+#lay .l.bad{color:#ffb0b0;font-size:3.3cqw}#lay .l.dim{color:#c8c4d4;font-size:3.3cqw}
+#lay .fl{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:4.2cqw;white-space:nowrap;text-shadow:0 .35cqw 0 #000,0 0 1.6cqw #000}
+.lg{display:flex;flex-direction:column;gap:1.8cqw;width:100%;text-align:left;font-size:3.5cqw;line-height:1.4}
+.row{display:flex;align-items:center;gap:2.2cqw;padding:1.6cqw 2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.06);border-left:1cqw solid}
+.row.ok{border-color:#5ee08a}.row.no{border-color:#ff6a6a}.row.nl{border-color:#8a8698}
+.row .ic{display:flex;gap:.8cqw;flex:none}.row canvas{width:7.5cqw;height:7.5cqw;image-rendering:pixelated}
+.row.ok b{color:#5ee08a}.row.no b{color:#ff9a9a}.row.nl b{color:#c8c4d4}
 #dlg{position:absolute;left:3.5cqw;right:3.5cqw;bottom:3.5cqw;min-height:22cqw;padding:3cqw 3.8cqw;border:.5cqw solid var(--c);border-radius:3cqw;background:rgba(11,10,26,.82);box-shadow:0 0 5cqw rgba(94,224,138,.3)}
-#dlg b{display:block;font-size:3.2cqw;color:var(--c);margin-bottom:1cqw}
+#dlg b{display:block;font-size:3.6cqw;color:var(--c);margin-bottom:1cqw}
 #dlg p{margin:0;font-size:4cqw;line-height:1.5}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;background:rgba(11,10,26,.9);text-align:center}
 .ov h2{margin:0;font-size:6cqw;color:var(--c)}
@@ -30,12 +39,16 @@ button{min-height:44px;padding:2.4cqw 9cqw;font:inherit;font-size:4.2cqw;color:#
 .hide{display:none!important}
 </style></head><body>
 <div id="f">
-<canvas id="cv"></canvas><i class="tt"></i><i class="tb"></i>
+<canvas id="cv"></canvas><div id="lay"></div><i class="tt"></i><i class="tb"></i>
 <div id="top"><b>牧羊人 · 第 2 章</b><span>接物避障</span></div>
 <div id="miss"></div>
 <div id="dlg"><b id="who">牧羊人</b><p id="tx"></p></div>
 <div id="intro" class="ov"><h2>接物避障</h2>
-<p>山坡上的商隊貨車顛簸，貨物一件件滾落下來。<br>左右拖曳籃子，只接住短缺清單上的物資；石頭與荊棘要閃開。</p>
+<p>山坡上的商隊貨車顛簸，貨物一件件滾落下來。<br>左右拖曳籃子，只接住短缺清單上的物資。</p>
+<div class="lg" id="lg">
+<div class="row ok"><span class="ic"><canvas width="20" height="20" data-t="0"></canvas><canvas width="20" height="20" data-t="1"></canvas><canvas width="20" height="20" data-t="2"></canvas></span><span><b>要接</b>：水袋、乾糧、嬰孩布料</span></div>
+<div class="row no"><span class="ic"><canvas width="20" height="20" data-t="6"></canvas><canvas width="20" height="20" data-t="5"></canvas></span><span><b>不能接</b>：荊棘、石頭。接到會動不了一下，要閃開</span></div>
+<div class="row nl"><span class="ic"><canvas width="20" height="20" data-t="3"></canvas><canvas width="20" height="20" data-t="4"></canvas></span><span><b>不用接</b>：涼鞋、銀幣袋不在清單上，讓它滾走</span></div></div>
 <div class="item">收到道具：短缺清單<br><small>來自 約瑟與瑪利亞 第 1 章<br>水袋 ×2、乾糧 ×2、嬰孩布料 ×2</small></div>
 <button id="go">開始</button></div>
 <div id="done" class="ov hide"><h2>物資備齊了</h2>
@@ -45,15 +58,16 @@ button{min-height:44px;padding:2.4cqw 9cqw;font:inherit;font-size:4.2cqw;color:#
 <div id="rot" class="ov"><h2>請轉直向</h2></div>
 </div>
 <script>
-const $=id=>document.getElementById(id),cv=$('cv'),x=cv.getContext('2d');
+const $=id=>document.getElementById(id),cv=$('cv'),X=cv.getContext('2d');let x=X;
 const W=180,H=320,PY=226;cv.width=W;cv.height=H;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hs=n=>{n=Math.sin(n*127.1)*43758.5;return n-Math.floor(n)};
 const NEED=[2,2,2],NAMES=['水袋','乾糧','嬰孩布料','涼鞋','銀幣袋','石頭','荊棘'];
-let st='intro',px=90,got=[0,0,0],miss=0,stun=0,t=0,spawn=0,pend=0,items=[],pops=[],K={};
+let st='intro',px=90,got=[0,0,0],miss=0,stun=0,t=0,spawn=0,pend=0,items=[],pops=[],K={},tips={},fl=[],lastGood=0;
 const parts=[...Array(14)].map((_,i)=>({x:hs(i)*W,y:150+hs(i+9)*90,s:.4+hs(i+3)}));
 function say(w,s){$('who').textContent=w;$('tx').textContent=s}
-function reset(){got=[0,0,0];miss=0;stun=0;items=[];pops=[];px=90;spawn=.4;st='play';
+function float(m,ux,uy,c){const e=document.createElement('div');e.className='fl';e.textContent=m;e.style.color=c;e.style.left=ux*100/W+'cqw';e.style.top=uy*100/W+'cqw';$('lay').appendChild(e);fl.push({e,x:ux,y:uy,t:0})}
+function reset(){got=[0,0,0];miss=0;stun=0;items=[];pops=[];tips={};lastGood=t-1;fl.forEach(f=>f.e.remove());fl=[];px=90;spawn=.4;st='play';
  $('intro').classList.add('hide');$('done').classList.add('hide');say('牧羊人','貨物掉下來了！照著清單接。')}
 $('go').onclick=reset;$('again').onclick=reset;say('牧羊人','（對白為暫擬，正式版以原腳本為準）');
 let pressed=false,lx=0;
@@ -61,21 +75,22 @@ cv.addEventListener('pointerdown',e=>{pressed=true;lx=e.clientX;cv.setPointerCap
 cv.addEventListener('pointermove',e=>{if(!pressed)return;pend+=(e.clientX-lx)*W/cv.getBoundingClientRect().width*1.3;lx=e.clientX});
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>pressed=false));
 addEventListener('keydown',e=>K[e.key]=1);addEventListener('keyup',e=>K[e.key]=0);
-function pick(){const r=Math.random(),need=[0,1,2].filter(i=>got[i]<NEED[i]);
- if(r<.58&&need.length)return need[Math.floor(Math.random()*need.length)];
- if(r<.72)return 3+Math.floor(Math.random()*2);return 5+Math.floor(Math.random()*2)}
-function step(dt){t+=dt;if(st!=='play')return;
+function pick(){const need=[0,1,2].filter(i=>got[i]<NEED[i]),gap=t-lastGood;
+ if(need.length&&gap>1.9&&(gap>5||Math.random()<.3)){lastGood=t;return need[Math.floor(Math.random()*need.length)]}
+ if(Math.random()<.34)return 3+Math.floor(Math.random()*2);return 5+Math.floor(Math.random()*2)}
+function step(dt){t+=dt;fl.forEach(f=>{f.t+=dt;f.e.style.top=(f.y-f.t*20)*100/W+'cqw';f.e.style.opacity=Math.max(0,1-f.t*1.1)});fl.filter(f=>f.t>=.9).forEach(f=>f.e.remove());fl=fl.filter(f=>f.t<.9);if(st!=='play')return;
  pend+=((K.ArrowRight||K.d?1:0)-(K.ArrowLeft||K.a?1:0))*95*dt;
  if(stun>0)stun-=dt;else px+=pend;pend=0;px=cl(px,14,W-14);
  const prog=got.reduce((a,b)=>a+b,0)/6;
  spawn-=dt;if(spawn<=0){spawn=.75-prog*.2+Math.random()*.25;
-  items.push({x:16+Math.random()*(W-32),y:-8,vy:48+prog*26+Math.random()*14,ty:pick(),r:Math.random()*6,sp:(Math.random()-.5)*5})}
+  const ty=pick();items.push({x:16+Math.random()*(W-32),y:-8,vy:48+prog*26+Math.random()*14,ty,r:Math.random()*6,sp:(Math.random()-.5)*5});
+  const tk=ty<5?3:ty;if(ty>=3&&!tips[tk]){tips[tk]=1;say('牧羊人',ty<5?'涼鞋和銀幣袋不在清單上，不用接。':ty===5?'那是石頭，不能接！接到會動不了，要閃開。':'那是荊棘，不能接！接到會動不了，要閃開。')}}
  for(const it of items){it.y+=it.vy*dt;it.r+=it.sp*dt;
   if(!it.dead&&stun<=0&&it.y>PY-24&&it.y<PY-12&&Math.abs(it.x-px)<12){it.dead=1;
-   if(it.ty<3){if(got[it.ty]<NEED[it.ty]){got[it.ty]++;pops.push({x:it.x,y:PY-26,t:0,c:'#5ee08a'});say('牧羊人',NAMES[it.ty]+'接到了。'+(got[it.ty]>=NEED[it.ty]?'這項備齊了。':''))}
-    else say('牧羊人','這項已經夠了，先放一邊。')}
-   else if(it.ty<5)say('牧羊人','清單上沒有'+NAMES[it.ty]+'，讓它滾走。');
-   else{stun=.9;miss++;pops.push({x:px,y:PY-30,t:0,c:'#ff9a9a'});say('牧羊人','哎呀！'+NAMES[it.ty]+'！閃開才對。')}}
+   if(it.ty<3){if(got[it.ty]<NEED[it.ty]){got[it.ty]++;pops.push({x:it.x,y:PY-26,t:0,c:'#5ee08a'});float('+1 '+NAMES[it.ty],it.x,PY-34,'#9af0b4');say('牧羊人',NAMES[it.ty]+'接到了。'+(got[it.ty]>=NEED[it.ty]?'這項備齊了。':''))}
+    else{float('已備齊',it.x,PY-34,'#c8c4d4');say('牧羊人','這項已經夠了，先放一邊。')}}
+   else if(it.ty<5){float('不在清單',it.x,PY-34,'#c8c4d4');say('牧羊人',NAMES[it.ty]+'不在清單上，不用接，讓它滾走。')}
+   else{stun=.9;miss++;pops.push({x:px,y:PY-30,t:0,c:'#ff9a9a'});float(it.ty===5?'被砸到':'被刺到',px,PY-34,'#ff9a9a');say('牧羊人',it.ty===5?'石頭太重，接到會動不了一下，要閃開。':'荊棘會刺手，接到會動不了一下，要閃開。')}}
   if(it.y>H+10)it.dead=1}
  items=items.filter(i=>!i.dead&&i.y<238||i.y<238&&!i.dead);
  pops.forEach(p=>p.t+=dt);pops=pops.filter(p=>p.t<.7);
@@ -106,7 +121,7 @@ function draw(){
  R(0,238,W,H-238,'#0f2a1e');for(let a=0;a<W;a+=4)R(a,238+((a*7)%5),1,2,'#1c4a32');
  for(let i=0;i<3;i++){const sx=24+i*52,sy=232+((i*5)%4);R(sx,sy,9,5,'#e8e4f0');R(sx+7,sy-2,4,4,'#c8c4d4');R(sx+1,sy+5,1,2,'#8a8698');R(sx+7,sy+5,1,2,'#8a8698')}
  R(150,226,8,3,'#4a3420');R(152,222,4,4,'#ffb347');R(153,219,2,3,'#ffe27a');glow(154,224,46,'#ffb347',.5+Math.sin(t*9)*.08);
- for(const it of items)sprite(it.ty,it.x,it.y,it.r);
+ for(const it of items){if(it.ty<3)glow(it.x,it.y,13,'#5ee08a',.28);else if(it.ty>=5)glow(it.x,it.y,14,'#ff5a5a',.22+.12*Math.sin(t*10+it.x));sprite(it.ty,it.x,it.y,it.r)}
  const fx=px,mv=stun>0?0:Math.floor(t*7)&1,sh=stun>0?(Math.floor(t*30)&1)*2-1:0;
  R(fx-5,PY+6,11,2,'rgba(0,0,0,.45)');
  R(fx-4+sh,PY-6,8,13,'#2f9a5c');R(fx-4+sh,PY+3,8,4,'#1f6e40');R(fx-3+sh,PY-5,6,3,'#5ee08a');
@@ -120,10 +135,18 @@ function draw(){
   x.globalAlpha=.4+.4*Math.sin(t*3+p.s*8);R(p.x,p.y,1,1,'#c8ff9a');x.globalAlpha=1}
  x.drawImage(vg,0,0);
  if(stun>.6){x.fillStyle='rgba(255,200,200,.14)';x.fillRect(0,0,W,H)}
- R(4,22,48,34,'rgba(11,10,26,.7)');R(4,22,48,1,'#5ee08a');
- for(let i=0;i<3;i++){const yy=28+i*10;sprite(i,12,yy,0);x.fillStyle=got[i]>=NEED[i]?'#5ee08a':'#eafff1';x.font='bold 8px monospace';x.textBaseline='middle';x.fillText(got[i]+'/'+NEED[i],24,yy+1);
-  if(got[i]>=NEED[i])R(46,yy-1,3,3,'#5ee08a')}
+ R(4,22,62,34,'rgba(11,10,26,.7)');R(4,22,62,1,'#5ee08a');
+ for(let i=0;i<3;i++)sprite(i,12,28+i*10,0);
+ R(4,60,62,28,'rgba(11,10,26,.7)');R(4,60,2,14,'#ff6a6a');R(4,74,2,14,'#8a8698');
+ sprite(6,14,67,0);sprite(5,29,67,0);sprite(3,14,81,0);sprite(4,29,81,0);
+ syncDom()
 }
+// 所有非對話文字改用 DOM 繪製，避免低解析度畫布放大後模糊
+const lay=$('lay'),mkL=(c,t,ux,uy)=>{const e=document.createElement('div');e.className='l '+c;e.textContent=t;e.style.left=ux*100/W+'cqw';e.style.top=uy*100/W+'cqw';lay.appendChild(e);return e};
+const nmEl=[0,1,2].map(i=>mkL('',NAMES[i]+' 0/'+NEED[i],21,28.5+i*10));mkL('bad','會受傷',40,67.5);mkL('dim','不在清單',40,81.5);
+function syncDom(){nmEl.forEach((e,i)=>{const d=got[i]>=NEED[i],m=NAMES[i]+' '+got[i]+'/'+NEED[i]+(d?' ✓':'');if(e.textContent!==m)e.textContent=m;e.style.color=d?'#5ee08a':''})}
+// 開場圖例的圖示直接用同一組像素圖畫出來
+document.querySelectorAll('#lg canvas').forEach(c=>{const g=c.getContext('2d');x=g;g.clearRect(0,0,20,20);sprite(+c.dataset.t,10,10,0)});x=X;
 let last=performance.now();
 (function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
 </script></body></html>

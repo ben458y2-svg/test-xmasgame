@@ -17,9 +17,9 @@ body{display:grid;place-items:center}
 #top b{color:var(--c);letter-spacing:.3cqw}#top span{opacity:.85}
 #bar{position:absolute;top:9cqw;left:4cqw;width:46cqw;height:1.6cqw;border-radius:2cqw;background:rgba(255,255,255,.12);overflow:hidden}
 #bf{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),#fff2c0)}
-#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3cqw;opacity:.75}
+#miss{position:absolute;top:12.5cqw;left:4cqw;font-size:3.5cqw;opacity:.95;text-shadow:0 .3cqw 0 #000}
 #dlg{position:absolute;left:3.5cqw;right:3.5cqw;bottom:3.5cqw;min-height:22cqw;padding:3cqw 3.8cqw;border:.5cqw solid var(--c);border-radius:3cqw;background:rgba(11,10,26,.82);box-shadow:0 0 5cqw rgba(255,179,71,.3)}
-#dlg b{display:block;font-size:3.2cqw;color:var(--c);margin-bottom:1cqw}
+#dlg b{display:block;font-size:3.7cqw;color:var(--c);margin-bottom:1cqw}
 #dlg p{margin:0;font-size:4cqw;line-height:1.5}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.5cqw;padding:8cqw;background:rgba(11,10,26,.9);text-align:center}
 .ov h2{margin:0;font-size:6cqw;color:var(--c)}
@@ -29,15 +29,21 @@ body{display:grid;place-items:center}
 button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#2a1500;background:var(--c);border:0;border-radius:6cqw;box-shadow:0 0 4cqw rgba(255,179,71,.55)}
 #rot{display:none;z-index:9;position:fixed}
 @media (orientation:landscape) and (max-height:500px){#rot{display:flex}}
+.item small{font-size:3.5cqw}
+#lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lay .t{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;text-shadow:0 .3cqw 0 rgba(0,0,0,.85),0 0 1.4cqw rgba(0,0,0,.8)}
+#lay .nm{font-size:3.8cqw;color:#f6e2b0}
+#lay .ins{font-size:4cqw;color:#f6e2b0}
+#lay .dk{font-size:4.2cqw;color:#ffe9e0;text-shadow:0 .3cqw 0 #5a1a1a}
 .hide{display:none!important}
 </style></head><body>
 <div id="f">
-<canvas id="cv"></canvas><i class="tt"></i><i class="tb"></i>
+<canvas id="cv"></canvas><div id="lay"></div><i class="tt"></i><i class="tb"></i>
 <div id="top"><b>約瑟與瑪利亞 · 第 4 章</b><span>敲門辨識＋拖曳清理</span></div>
 <div id="bar"><u id="bf"></u></div><div id="miss"></div>
 <div id="dlg"><b id="who">約瑟</b><p id="tx"></p></div>
 <div id="intro" class="ov"><h2>敲門辨識＋拖曳清理</h2>
-<p>伯利恆的夜裡，客棧一間間敲過去。<br>點門敲敲看，找出掛著牛與驢記號的那一間。<br>接著把馬槽上的雜物，一件件拖出框外，整理出能用的空位。</p>
+<p>伯利恆的夜裡，客棧一間間敲過去。<br>點門敲敲看，找出掛著牛與驢記號的那一間。<br>接著把散落的雜物，依輪廓塞進收納箱對應的洞裡，像玩形狀積木一樣。</p>
 <div class="item">任務：找到有空處的地方、整理馬槽</div>
 <button id="go">開始</button></div>
 <div id="done" class="ov hide"><h2>馬槽整理好了</h2>
@@ -50,37 +56,52 @@ button{font:inherit;min-height:44px;padding:2.4cqw 9cqw;font-size:4.2cqw;color:#
 const $=id=>document.getElementById(id),cv=$('cv'),x=cv.getContext('2d');
 const W=180,H=320;cv.width=W;cv.height=H;
 const hs=n=>{n=Math.sin(n*127.1)*43758.5;return n-Math.floor(n)};
-const ZX=24,ZY=82,ZW=132,ZH=76;
+const NM=['木桶','陶罐','石塊','乾草','掃把','水桶'];
+const SPR=[
+ [["..aaaaaaaa..",".aaaaaaaaaa.","bbbbbbbbbbbb","aaaaaaaaaaaa","aahaaaaaaaaa","aaaaaaaaaaaa","aaaaaaaaaaaa","aaaaaaaaaaaa","bbbbbbbbbbbb",".aaaaaaaaaa.","..aaaaaaaa..","............"],{a:'#9a6a38',b:'#4a3320',h:'#c08a52'}],
+ [["...cccccc...","...cccccc....".slice(0,12),"....cccc....","..cccccccc..",".cccccccccc.",".cchccccccc.",".cccccccccc.",".cccccccccc.",".cccccccccc.","..cccccccc..","...cccccc...","............"],{c:'#c4683c',h:'#e89060'}],
+ [["............","....ssss....","..ssssssss..",".ssshsssssss",".sssssssssss","ssssssssssss","ssssssssssss",".sssssssssd.","..ssssssdd..","............","............","............"],{s:'#7e7e8c',d:'#5a5a68',h:'#a8a8b8'}],
+ [["y..y...y..y.",".yyyyyyyyyy.","yyyByyyByyyy","yYyByyYByYyy","yyyByyyByyyy","yyyByyyByyyy",".yyyyyyyyyy.","............","............","............","............","............"],{y:'#d8b860',Y:'#a8884a',B:'#6a4a2a'}],
+ [["....ww......","....ww......","....ww......","....ww......","....ww......","...rrrr.....","..tttttt....",".tttttttt...",".tTtTtTtt...",".tttttttt...","..t.t.t.t...","............"],{w:'#8a6a3a',r:'#4a3320',t:'#c8a050',T:'#a8803a'}],
+ [[".b........b.",".b........b.",".bbbbbbbbbb.","..mmmmmmmm..","..mmmmmmmm..","..mgmmmmmm..","...mmmmmm...","...mmmmmm...","...mmmmmm...","....mmmm....","............","............"],{m:'#8a8a96',g:'#b8b8c8',b:'#4a4a58'}]
+];
+function sh(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 const SP=[
  [[1,4,9,6,'#6a6a78'],[3,2,5,3,'#7e7e8c'],[2,8,8,2,'#4c4c58']],
  [[0,5,12,2,'#b89a50'],[2,3,9,2,'#d8b860'],[1,7,10,2,'#a8884a'],[4,1,2,3,'#d8b860']],
  [[0,6,12,2,'#4a3320'],[3,3,2,4,'#4a3320'],[7,8,2,3,'#4a3320'],[9,4,3,2,'#6a4a2a']],
  [[0,0,12,1,'#c8c8d8'],[0,0,1,12,'#c8c8d8'],[2,2,8,1,'#a8a8b8'],[2,2,1,8,'#a8a8b8'],[4,4,5,1,'#a8a8b8'],[1,1,10,1,'#b8b8c8']],
  [[2,6,8,5,'#7a6a5a'],[4,4,5,3,'#8a7a6a'],[1,8,3,3,'#8a7a6a']]];
-let st='intro',stage=1,doors=[],clut=[],drag=null,miss=0,wrong=0,t=0,tr=0,fin=0,openT=0;
+let st='intro',stage=1,doors=[],clut=[],HOLES=[],drag=null,miss=0,wrong=0,t=0,tr=0,fin=0,openT=0,consec=0,hintT=0,hintS=-1,lastPos=-1;
 function say(w,s){$('who').textContent=w;$('tx').textContent=s}
 function reset(){miss=0;wrong=0;stage=1;tr=0;fin=0;openT=0;drag=null;
- const k=[0,1,2,3].sort(()=>Math.random()-.5);doors=k.map((kind,i)=>({kind,cx:26+i*43,knock:0,full:0,open:0}));
- const P=[[0,52,100],[1,90,92],[2,130,104],[3,58,134],[0,118,138],[4,92,126]];
- clut=P.map(p=>({ty:p[0]===0&&p[2]>120?0:p[0],x:p[1],y:p[2],out:0}));
+ let k;do{k=sh([0,1,2,3])}while(k.indexOf(3)===lastPos);lastPos=k.indexOf(3);
+ doors=k.map((kind,i)=>({kind,cx:26+i*43,knock:0,full:0,open:0}));
+ consec=0;hintT=0;hintS=-1;
+ const P=sh([[46,84],[90,88],[134,84],[58,128],[100,130],[134,128]]);
+ clut=[0,1,2,3,4,5].map(i=>({k:i,x:P[i][0],y:P[i][1],hx:P[i][0],hy:P[i][1],out:0,sink:0}));
+ HOLES=sh([0,1,2,3,4,5]).map((k,i)=>({k,x:45+(i%3)*45,y:190+((i/3)|0)*32}));
  st='play';$('intro').classList.add('hide');$('done').classList.add('hide');upd();say('約瑟','這麼晚了，得找個能歇腳的地方。敲敲看這些門。')}
 function upd(){const n=clut.filter(c=>c.out).length;$('bf').style.width=(stage===1?(doors.some(d=>d.open)?40:wrong?10:0):40+n/6*60)+'%';$('miss').textContent='失誤 '+miss+' 次（不影響通關）'}
 $('go').onclick=reset;$('again').onclick=reset;say('約瑟','（對白為暫擬，正式版以原腳本為準）');
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
 cv.addEventListener('pointerdown',e=>{if(st!=='play')return;const[px,py]=pt(e);
  if(stage===1){const d=doors.find(d=>Math.abs(px-d.cx)<18&&py>108&&py<172);if(!d||d.full||d.knock>0||doors.some(o=>o.open))return;d.knock=.9;d.pend=1;say('約瑟','咚、咚、咚⋯⋯')}
- else{let b=null,bd=16;for(const c of clut){const dd=Math.hypot(px-c.x,py-c.y);if(dd<bd){bd=dd;b=c}}if(b){drag=b;cv.setPointerCapture(e.pointerId)}}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=pt(e);drag.x=Math.max(8,Math.min(172,px));drag.y=Math.max(60,Math.min(238,py-8))});
-function drop(){if(!drag)return;const c=drag;drag=null;c.out=(c.x<ZX||c.x>ZX+ZW||c.y<ZY||c.y>ZY+ZH)?1:0;
- if(c.out){const n=clut.filter(k=>k.out).length;say('瑪利亞',n>=6?'都清乾淨了。':'搬開了，還剩 '+(6-n)+' 樣。')}
- upd();
- if(clut.every(k=>k.out)){st='fin';fin=0;say('約瑟','馬槽空出來了，鋪上乾淨的乾草吧。')}}
+ else{let b=null,bd=16;for(const c of clut){if(c.out||c.sink>0)continue;const dd=Math.hypot(px-c.x,py-c.y);if(dd<bd){bd=dd;b=c}}if(b){drag=b;cv.setPointerCapture(e.pointerId)}}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const[px,py]=pt(e);drag.x=Math.max(8,Math.min(172,px));drag.y=Math.max(50,Math.min(246,py-8))});
+function drop(){if(!drag)return;const c=drag;drag=null;
+ let hi=-1;HOLES.forEach((h,i)=>{if(Math.abs(c.x-h.x)<17&&Math.abs(c.y-h.y)<16)hi=i});
+ if(hi<0)return;const h=HOLES[hi];
+ if(h.k===c.k){c.sink=1;c.x=h.x;c.y=h.y;consec=0;hintT=0;say('約瑟','輪廓剛好，'+NM[c.k]+'收進去了。')}
+ else{miss++;consec++;say('瑪利亞','輪廓對不上，放不進去。'+(consec>=2?'提示：「'+NM[c.k]+'」要放進它輪廓的洞。':'看看洞的輪廓像什麼。'));if(consec>=2){hintT=2.2;hintS=c.k}upd()}}
 ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,drop));
-function step(dt){t+=dt;
+function step(dt){t+=dt;if(hintT>0)hintT-=dt;
+ if(stage===2&&st==='play')for(const c of clut){if(c.out)continue;if(c.sink>0){c.sink-=dt/.4;if(c.sink<=0){c.sink=0;c.out=1;const n=clut.filter(k=>k.out).length;say('瑪利亞',n>=6?'都收好了。':'收進去了，還剩 '+(6-n)+' 樣。');upd();if(n>=6){st='fin';fin=0;say('約瑟','馬槽空出來了，鋪上乾淨的乾草吧。')}}}else if(c!==drag){c.x+=(c.hx-c.x)*Math.min(1,dt*10);c.y+=(c.hy-c.y)*Math.min(1,dt*10)}}
+ 
  if(stage===1&&st==='play'){for(const d of doors){if(d.knock>0){d.knock-=dt;if(d.knock<=0&&d.pend){d.pend=0;
    if(d.kind===3){d.open=1;openT=0;say('客棧主人','客房都滿了⋯⋯不過後面的馬廄還有空位，要不要去看看？')}
    else{d.full=1;miss++;wrong++;say('客棧主人',['抱歉，客滿了。','沒有空房了，晚安。','我們這裡睡不下了。'][wrong%3]+(wrong>=2?'（提示：找牛與驢的記號）':''));upd()}}}}
-  if(doors.some(d=>d.open)){openT+=dt;if(openT>1.6){stage=2;tr=1;upd();say('瑪利亞','就是這裡。先把馬槽整理出來吧。拖出馬槽上的雜物。')}}}
+  if(doors.some(d=>d.open)){openT+=dt;if(openT>1.6){stage=2;tr=1;upd();say('瑪利亞','就是這裡。先把雜物收進箱子，整理出馬槽。每樣東西都有對應輪廓的洞。')}}}
  if(tr>0)tr=Math.max(0,tr-dt*1.5);
  if(st==='fin'){fin+=dt;if(fin>1.8){st='done';$('sum').textContent='找到了有空處的地方，也把馬槽整理乾淨了。共失誤 '+miss+' 次。';$('done').classList.remove('hide');say('瑪利亞','夠我們安頓了。')}}}
 function R(a,b,w,h,c){x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)}
@@ -105,7 +126,7 @@ function door(d){const cx=d.cx,sh=d.knock>0?Math.sin(t*50)*1.2:0,top=112;
  R(cx-17,top-2,34,50,'#14102a');R(cx-14+sh,top,28,48,'#4a3320');R(cx-14+sh,top,28,2,'#6a4a2a');for(let a=0;a<28;a+=7)R(cx-14+a+sh,top,1,48,'#2e1e12');R(cx+8+sh,top+24,2,2,'#ffd27a');
  if(d.open){R(cx-14,top,28,48,'#ffd27a');glow(cx,top+24,48,'#ffb347',.7);R(cx-14,top,8,48,'#4a3320')}
  sign(d.kind,cx,100);R(cx-1,92,2,3,'#5a3a20');
- if(d.full){R(cx-12,top+14,24,12,'#7a2a2a');R(cx-11,top+15,22,10,'#a03a3a');x.fillStyle='#ffe9e0';x.font='bold 8px "Noto Sans TC","PingFang TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('客滿',cx,top+21)}
+ if(d.full){R(cx-12,top+14,24,12,'#7a2a2a');R(cx-11,top+15,22,10,'#a03a3a');}
  if(d.knock>0){x.globalAlpha=Math.abs(Math.sin(t*20));R(cx-22,top+8,2,2,'#ffd27a');R(cx+20,top+12,2,2,'#ffd27a');x.globalAlpha=1}}
 function person(px,py,robe,hair){R(px-4,py+14,9,2,'rgba(0,0,0,.4)');R(px-4,py,8,14,robe);R(px-3,py-6,6,6,'#e8c9a0');R(px-4,py-7,8,3,hair);R(px-1,py-4,1,1,'#2a1a14');R(px+2,py-4,1,1,'#2a1a14')}
 function stable1(){x.drawImage(b1,0,0);
@@ -115,18 +136,31 @@ function stable1(){x.drawImage(b1,0,0);
  doors.forEach(door);
  person(60,198,'#8a5a32','#3a2a22');R(66,190,1,24,'#a87040');person(92,198,'#3a6ab0','#d8cdb0');R(88,196,8,2,'#d8cdb0');
  glow(76,200,50,'#ffb347',.12)}
+function spx(k,cx,cy,u,col){const[m,p]=SPR[k];m.forEach((row,j)=>{for(let i=0;i<12;i++){const ch=row[i];if(ch&&ch!='.'){x.fillStyle=col||p[ch];x.fillRect(Math.round(cx-6*u+i*u),Math.round(cy-6*u+j*u),Math.ceil(u),Math.ceil(u))}}})}
+function box(){R(12,170,156,86,'#2a1a0e');R(14,172,152,68,'#7a5230');for(let a=18;a<164;a+=14)R(a,173,1,66,'#684422');R(14,172,152,2,'#b08650');R(14,240,152,14,'#5a3a20');R(14,240,152,2,'#3a2410');
+ HOLES.forEach(h=>{const hot=hintT>0&&hintS===h.k;
+  if(hot){glow(h.x,h.y,26,'#ffd27a',.35+.2*Math.sin(t*10))}
+  const rim=hot?'#ffd27a':'#b08650';
+  for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])spx(h.k,h.x+dx,h.y+dy,2,rim);
+  spx(h.k,h.x,h.y,2,'#0d0704')})}
 function stable2(){x.drawImage(b2,0,0);
  glow(90,52,60,'#ffb347',.45);R(89,40,2,8,'#4a3320');R(86,48,8,8,'#8a6a3a');R(88,50,4,4,'#ffe27a');
  R(4,86,24,14,'#6a4a30');R(2,82,6,6,'#6a4a30');R(0,80,3,3,'#e8e4d0');R(26,84,6,6,'#6a4a30');R(8,100,3,8,'#4a3320');R(20,100,3,8,'#4a3320');R(5,84,2,2,'#1a1018');
  R(152,88,22,13,'#8a8a96');R(168,82,8,8,'#8a8a96');R(168,76,2,8,'#8a8a96');R(172,76,2,8,'#8a8a96');R(156,101,3,8,'#5a5a66');R(168,101,3,8,'#5a5a66');R(172,85,1,1,'#1a1018');
  R(40,104,100,38,'#5a3a20');R(36,100,108,6,'#8e6a3e');R(36,100,108,1,'#b8884e');R(44,108,92,30,'#3a2410');for(let a=48;a<134;a+=10)R(a,108,1,30,'#2a1a0c');R(50,142,6,16,'#4a3320');R(124,142,6,16,'#4a3320');
  if(st==='fin'||st==='done'){x.globalAlpha=Math.min(1,fin);for(let a=46;a<134;a+=5)R(a,112+(a%3),4,2,'#e8c860');R(60,108,60,4,'#f2d878');x.globalAlpha=1;glow(90,118,60,'#ffd27a',.4*Math.min(1,fin))}
- x.setLineDash([3,3]);x.strokeStyle='rgba(255,210,122,'+(.35+.2*Math.sin(t*3))+')';x.strokeRect(ZX+.5,ZY+.5,ZW,ZH);x.setLineDash([]);
- for(const c of clut){const dg=c===drag;if(dg)glow(c.x,c.y,20,'#ffd27a',.4);R(c.x-7,c.y+7,14,2,'rgba(0,0,0,.3)');spr(c.ty,c.x,c.y,dg?2.3:2)}}
+ box();
+ for(const c of clut){if(c.out)continue;const dg=c===drag;if(c.sink>0){spx(c.k,c.x,c.y,2*c.sink);continue}if(dg)glow(c.x,c.y,22,'#ffd27a',.4);R(c.x-9,c.y+11,18,2,'rgba(0,0,0,.3)');spx(c.k,c.x,c.y,dg?2.3:2)}}
 function draw(){
  if(stage===1)stable1();else stable2();
  x.drawImage(vg,0,0);
- if(tr>0){x.fillStyle='rgba(11,10,26,'+tr+')';x.fillRect(0,0,W,H)}}
+ if(tr>0){x.fillStyle='rgba(11,10,26,'+tr+')';x.fillRect(0,0,W,H)}
+ sync()}
+// 非對話文字改用 DOM 繪製，避免低解析度畫布放大後模糊
+const lay=$('lay'),mk=(c,s)=>{const e=document.createElement('div');e.className='t '+c;e.textContent=s;lay.appendChild(e);return e},pos=(e,ux,uy)=>{e.style.left=ux*100/W+'cqw';e.style.top=uy*100/W+'cqw'};
+const insEl=mk('ins','把雜物放進輪廓相同的洞'),boxEl=mk('nm','雜物收納箱'),dkEl=[0,1,2,3].map(i=>mk('dk','客滿'));
+pos(insEl,90,64);pos(boxEl,90,247);dkEl.forEach((e,i)=>pos(e,26+i*43,132));
+function sync(){const s2=stage===2;insEl.style.display=boxEl.style.display=s2?'':'none';dkEl.forEach((e,i)=>{e.style.display=!s2&&doors[i]&&doors[i].full?'':'none'})}
 let last=performance.now();
 (function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;step(dt);draw();requestAnimationFrame(loop)})(last);
 </script></body></html>
